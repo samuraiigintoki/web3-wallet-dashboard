@@ -43,6 +43,10 @@ export function OverviewPage() {
   return (
     <main id="main" tabIndex={-1} className="page">
       <h1>Overview</h1>
+      <p>
+        Monitor saved wallets, tracked multisig contracts and indexed activity
+        across this testnet workspace.
+      </p>
 
       <div className="stat-row">
         <Link className="stat" to="/wallets">
@@ -58,20 +62,22 @@ export function OverviewPage() {
       </div>
 
       <section aria-labelledby="overview-actions-heading">
-        <h2 id="overview-actions-heading">What to do next</h2>
+        <h2 id="overview-actions-heading">Next actions</h2>
         <ul>
           <li>
-            <Link to="/contracts">Track the showcase multisig</Link>
+            <Link to="/contracts?action=track">Track contract</Link>
             <span className="hint">
               {' '}
-              Saves the Sepolia deployment and opens its contract page.
+              Open the tracking form on Contracts, then choose Track showcase
+              multisig to prefill the Sepolia deployment.
             </span>
           </li>
           <li>
-            <Link to="/wallets">Add a wallet</Link>
+            <Link to="/wallets">Add wallet</Link>
             <span className="hint">
               {' '}
-              Saves an address this account wants to keep, with a label.
+              Save a labeled address for this account. Saving does not connect
+              the wallet or prove ownership.
             </span>
           </li>
         </ul>

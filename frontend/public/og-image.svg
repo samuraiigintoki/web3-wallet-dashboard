@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Vaultline — Multisig Operations Console">
+  <rect width="1200" height="630" fill="#090a09" />
+  <rect x="48" y="48" width="1104" height="534" rx="16" fill="#11120f" stroke="#292b23" />
+  <g transform="translate(96 132)">
+    <rect x="20" y="20" width="56" height="56" rx="10" fill="none" stroke="#f4f2e9" stroke-width="4" />
+    <path d="M48 20V4M20 48H4M76 48h16" stroke="#f2a72b" stroke-width="4" />
+    <circle cx="48" cy="4" r="8" fill="#f4f2e9" />
+    <circle cx="4" cy="48" r="8" fill="#f4f2e9" />
+    <circle cx="92" cy="48" r="8" fill="#f4f2e9" />
+    <rect x="38" y="38" width="20" height="20" rx="3" fill="#f2a72b" />
+  </g>
+  <text x="240" y="180" fill="#f4f2e9" font-family="Geist, system-ui, sans-serif" font-size="64" font-weight="700" letter-spacing="-1">Vaultline</text>
+  <text x="240" y="228" fill="#f2a72b" font-family="Geist, system-ui, sans-serif" font-size="26" font-weight="600">Multisig Operations Console</text>
+  <text x="96" y="352" fill="#f4f2e9" font-family="Geist, system-ui, sans-serif" font-size="40" font-weight="600">Multisig operations, clearly indexed.</text>
+  <text x="96" y="404" fill="#bebbb0" font-family="Geist, system-ui, sans-serif" font-size="24">Track Sepolia multisig contracts, review indexed events and coordinate</text>
+  <text x="96" y="440" fill="#bebbb0" font-family="Geist, system-ui, sans-serif" font-size="24">threshold-approved transactions without giving Vaultline custody of your keys.</text>
+  <rect x="96" y="500" width="220" height="44" rx="10" fill="#f2a72b" />
+  <text x="206" y="528" text-anchor="middle" fill="#12120f" font-family="Geist, system-ui, sans-serif" font-size="20" font-weight="600">Ethereum Sepolia</text>
+  <text x="340" y="528" fill="#858278" font-family="Geist, system-ui, sans-serif" font-size="18">Testnet only. No private-key custody.</text>
+</svg>

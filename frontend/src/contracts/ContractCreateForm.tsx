@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { ApiError, describeApiError, isApiError, type TrackedContract } from '../api/index.ts'
 import type { DataSession } from '../auth/session.ts'
 import { contractFieldErrorsFrom, type ContractFormField } from '../forms/serverErrors.ts'
+import { BRAND, DEPLOYMENT_TX_URL } from '../brand.ts'
 import { MULTISIG_ADDRESS, SEPOLIA_CHAIN_ID } from '../provider/multisig.ts'
 import { chainCatalogQuery } from '../wallets/chainQueries.ts'
 import {
@@ -20,10 +21,8 @@ import {
   validateStartBlock,
 } from './validate.ts'
 
-/** The showcase deployment this app can read; the start block is the user's. */
-const SHOWCASE_LABEL = 'SolHuger showcase multisig'
-
-const ETHERSCAN_SEPOLIA = `https://sepolia.etherscan.io/address/${MULTISIG_ADDRESS}`
+/** The showcase deployment this app can read, configured in brand.ts. */
+const SHOWCASE_LABEL = BRAND.contractLabel
 
 const DUPLICATE_MESSAGE = 'This account already tracks that address on Sepolia.'
 
@@ -115,6 +114,7 @@ export function ContractCreateForm({
   const chainRef = useRef<HTMLSelectElement>(null)
   const labelRef = useRef<HTMLInputElement>(null)
   const startBlockRef = useRef<HTMLInputElement>(null)
+  const submitRef = useRef<HTMLButtonElement>(null)
   const submittingRef = useRef(false)
 
   const identity = `${String(dataSession.userId)}:${String(dataSession.generation)}`
@@ -153,10 +153,10 @@ export function ContractCreateForm({
     setAddress(MULTISIG_ADDRESS)
     setChainId(SEPOLIA_CHAIN_ID)
     setLabel(SHOWCASE_LABEL)
-    setStartBlock('')
+    setStartBlock(String(BRAND.deploymentBlock))
     setClientErrors({})
     setState({ status: 'idle' })
-    startBlockRef.current?.focus()
+    submitRef.current?.focus()
   }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
@@ -246,12 +246,13 @@ export function ContractCreateForm({
         Track showcase multisig
       </button>
       <p className="hint">
-        Fills in the showcase deployment on Sepolia. The start block is the
-        deployment block, which this app does not know; read it from{' '}
-        <a href={ETHERSCAN_SEPOLIA} target="_blank" rel="noreferrer noopener">
-          Etherscan
-        </a>{' '}
-        and enter it, or enter 0 to index from the beginning.
+        Fills in the {BRAND.contractLabel} on {BRAND.networkName}, including its
+        deployment block {BRAND.deploymentBlock}. Review the fields, then confirm
+        to save the record.{' '}
+        <a href={DEPLOYMENT_TX_URL} target="_blank" rel="noreferrer noopener">
+          View the deployment transaction
+        </a>
+        .
       </p>
 
       {catalog.isPending && <p role="status">Loading chains.</p>}
@@ -374,7 +375,11 @@ export function ContractCreateForm({
           )}
         </div>
 
-        <button type="submit" disabled={submitting || catalogUnusable}>
+        <button
+          type="submit"
+          ref={submitRef}
+          disabled={submitting || catalogUnusable}
+        >
           Track contract
         </button>
 

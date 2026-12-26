@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 
 import { useAuth } from '../auth/useAuth.ts'
+import { BRAND } from '../brand.ts'
+import { BrandMark } from '../ui/BrandMark.tsx'
 import { SkipLink } from '../ui/SkipLink.tsx'
 
 export function ShellLayout() {
@@ -27,30 +29,11 @@ export function ShellLayout() {
 
       <header className="shell__header">
         <span className="brand">
-          {/* Three signer nodes round a transaction square: the shape of a
-              multisig, drawn in the accent and hidden from assistive tech
-              because the name beside it says the same thing. */}
-          <svg
-            className="brand__mark"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <rect
-              x="7.5"
-              y="7.5"
-              width="9"
-              height="9"
-              rx="1.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            />
-            <circle cx="12" cy="3" r="1.5" fill="currentColor" />
-            <circle cx="4" cy="18" r="1.5" fill="currentColor" />
-            <circle cx="20" cy="18" r="1.5" fill="currentColor" />
-          </svg>
-          <strong>Web3 Wallet Dashboard</strong>
+          <BrandMark className="brand__mark" />
+          <span className="brand__lockup">
+            <strong>{BRAND.name}</strong>
+            <span className="brand__descriptor">{BRAND.descriptor}</span>
+          </span>
         </span>
 
         <nav className="shell__nav" aria-label="Sections">
@@ -70,7 +53,7 @@ export function ShellLayout() {
         </nav>
 
         <div className="shell__identity">
-          <span>{email}</span>
+          <span title={email}>{email}</span>
           <button type="button" onClick={handleLogout} disabled={signingOut}>
             {signingOut ? 'Signing out' : 'Sign out'}
           </button>

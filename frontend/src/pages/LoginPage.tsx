@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
 
 import { describeApiError } from '../api/index.ts'
+import { AuthIntro } from '../components/AuthIntro.tsx'
 import { useAuth } from '../auth/useAuth.ts'
 import { fieldErrorsFrom } from '../forms/serverErrors.ts'
 import { validateEmail, validatePassword } from '../forms/validation.ts'
@@ -65,12 +66,15 @@ export function LoginPage() {
   }
 
   return (
-    <main id="main" tabIndex={-1} className="page page--narrow">
-      <h1>Sign in</h1>
-      <p>
-        Sign in to manage the wallets and tracked contracts of this account. It
-        runs on the Sepolia testnet only, with no real funds.
-      </p>
+    <main id="main" tabIndex={-1} className="page">
+      <div className="auth-grid">
+        <AuthIntro />
+        <section className="auth-panel" aria-labelledby="login-heading">
+          <h2 id="login-heading">Sign in</h2>
+          <p>
+            Sign in to manage the wallets and tracked contracts of this account.
+            It runs on the Sepolia testnet only, with no real funds.
+          </p>
 
       {incoming.notice !== undefined && (
         <p className="notice" role="status">
@@ -133,9 +137,11 @@ export function LoginPage() {
         </button>
       </form>
 
-      <p>
-        No account yet? <Link to="/register">Create one</Link>.
-      </p>
+          <p>
+            No account yet? <Link to="/register">Create one</Link>.
+          </p>
+        </section>
+      </div>
     </main>
   )
 }
