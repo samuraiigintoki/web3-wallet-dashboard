@@ -18,7 +18,10 @@ describe('index.html', () => {
   it('titles the document and describes it for a search result', () => {
     const html = read('../index.html')
 
-    expect(html).toContain('<title>Web3 Wallet Dashboard</title>')
+    // The brand is set with non-breaking spaces so it holds on one line; the
+    // title in index.html and the PRODUCT_NAME constant agree character for
+    // character (guards/tokens.test.ts holds the pair).
+    expect(html).toContain('<title>Web3&nbsp;Wallet&nbsp;Dashboard</title>')
     expect(html).toMatch(/<meta\s+name="description"\s+content="[^"]{20,}"\s*\/>/)
   })
 
