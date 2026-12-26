@@ -27,7 +27,7 @@ export function RestoringSession() {
   }, [])
 
   return (
-    <main className="page" aria-busy="true">
+    <main id="main" tabIndex={-1} className="page" aria-busy="true">
       <p role="status">Restoring your session.</p>
       <p aria-live="polite">
         {showWakeNotice

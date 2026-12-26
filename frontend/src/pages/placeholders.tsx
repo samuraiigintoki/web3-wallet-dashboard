@@ -13,7 +13,7 @@
 
 export function NotFoundPage() {
   return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       <h1>Page not found</h1>
       <p>That address does not match a page in this application.</p>
     </main>

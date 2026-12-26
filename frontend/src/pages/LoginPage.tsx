@@ -65,7 +65,7 @@ export function LoginPage() {
   }
 
   return (
-    <main className="page page--narrow">
+    <main id="main" tabIndex={-1} className="page page--narrow">
       <h1>Sign in</h1>
 
       {incoming.notice !== undefined && (

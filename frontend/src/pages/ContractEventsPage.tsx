@@ -162,7 +162,7 @@ export function ContractEventsPage() {
 
   if (contractId === null) {
     return (
-      <main className="page">
+      <main id="main" tabIndex={-1} className="page">
         <h1>Contract events</h1>
         <p role="status">That address does not name a tracked contract.</p>
         <BackToContracts />
@@ -171,7 +171,7 @@ export function ContractEventsPage() {
   }
 
   return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       <h1>Contract events</h1>
 
       <ContractContext contractId={contractId} contract={contract} />

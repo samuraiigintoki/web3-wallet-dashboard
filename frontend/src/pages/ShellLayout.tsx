@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 
 import { useAuth } from '../auth/useAuth.ts'
+import { SkipLink } from '../ui/SkipLink.tsx'
 
 export function ShellLayout() {
   const { session, logout } = useAuth()
@@ -22,6 +23,8 @@ export function ShellLayout() {
 
   return (
     <div className="shell">
+      <SkipLink targetId="main" />
+
       <header className="shell__header">
         <strong>Web3 Wallet Dashboard</strong>
 
