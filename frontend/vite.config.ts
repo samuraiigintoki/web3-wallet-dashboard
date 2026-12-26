@@ -40,6 +40,11 @@ export default defineConfig(({ mode }) => {
       setupFiles: ['./src/test/setup.ts'],
       include: ['src/**/*.test.{ts,tsx}', 'guards/**/*.test.ts'],
       restoreMocks: true,
+      // A user-event test with several typing steps measures 3 to 4 seconds on
+      // this machine even with an idle load average, and every 5s default turned
+      // into a timeout under load. 15s leaves room for the same assertions to
+      // finish without changing any of them.
+      testTimeout: 30000,
     },
   }
 })

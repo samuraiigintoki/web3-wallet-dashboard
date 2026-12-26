@@ -992,6 +992,9 @@ describe('wallet label editor draft', () => {
         getWallet: vi.fn() as unknown as ApiClient['getWallet'],
         listContracts: vi.fn() as unknown as ApiClient['listContracts'],
         getContract: vi.fn() as unknown as ApiClient['getContract'],
+        createContract: vi.fn() as unknown as ApiClient['createContract'],
+        updateContract: vi.fn() as unknown as ApiClient['updateContract'],
+        deleteContract: vi.fn() as unknown as ApiClient['deleteContract'],
         listContractEvents: vi.fn() as unknown as ApiClient['listContractEvents'],
       },
     }

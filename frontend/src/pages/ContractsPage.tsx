@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { useCallback } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { describeApiError, type Pagination, type TrackedContract } from '../api/index.ts'
 import { AddressChip } from '../components/AddressChip.tsx'
 import { useAuth } from '../auth/useAuth.ts'
+import { ContractCreateForm } from '../contracts/ContractCreateForm.tsx'
 import { contractListQuery } from '../contracts/contractQueries.ts'
 import { indexingDescription, indexingLabel } from '../contracts/indexing.ts'
 import { PageControls } from '../data/PageControls.tsx'
@@ -13,14 +14,14 @@ import { parsePageParam } from '../data/page.ts'
 /**
  * The tracked contracts of the signed-in account.
  *
- * One read and no writes. The rows come from the API, the owner comes from the
- * bearer, and every state on the screen says what actually happened rather than
- * filling the gap with a figure. Nothing here creates, edits, enables or removes
- * a record, and nothing here reads the chain: this is the saved list, and the
- * page says so in as many words.
+ * The rows come from the API, the owner comes from the bearer, and every state
+ * on the screen says what actually happened rather than filling the gap with a
+ * figure. The form above the list creates a tracking record; nothing here reads
+ * the chain, and the page says so in as many words.
  */
 export function ContractsPage() {
   const { dataSession } = useAuth()
+  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
 
   // The page lives in the URL, so a reload, a back button and a shared link all
@@ -29,6 +30,14 @@ export function ContractsPage() {
   const page = parsePageParam(searchParams.get('page'))
   const { data, error, isPending, isFetching, refetch } = useQuery(
     contractListQuery(dataSession, page),
+  )
+
+  const handleSaved = useCallback(
+    (_identity: unknown, contract: TrackedContract): void => {
+      void refetch()
+      void navigate(`/contracts/${String(contract.id)}`)
+    },
+    [navigate, refetch],
   )
 
   const goToPage = useCallback(
@@ -48,6 +57,14 @@ export function ContractsPage() {
         does not mean a contract is deployed, that this app has read it, or that
         you own it.
       </p>
+
+      {dataSession !== null && (
+        <ContractCreateForm
+          dataSession={dataSession}
+          onSaved={handleSaved}
+          onCheckList={() => void refetch()}
+        />
+      )}
 
       {error !== null && (
         // A failed contract read is a data error, not a lost session. It clears
@@ -114,7 +131,11 @@ function ContractResults({ contracts, pagination, page, onPage }: ContractResult
           <tbody>
             {contracts.map((contract) => (
               <tr key={contract.id}>
-                <td>{contract.label === '' ? <span className="hint">No label</span> : contract.label}</td>
+                <td>
+                  <Link to={`/contracts/${String(contract.id)}`}>
+                    {contract.label === '' ? <span className="hint">No label</span> : contract.label}
+                  </Link>
+                </td>
                 <td>
                   <AddressChip address={contract.address} />
                 </td>

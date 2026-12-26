@@ -57,6 +57,26 @@ export function OverviewPage() {
         </Link>
       </div>
 
+      <section aria-labelledby="overview-actions-heading">
+        <h2 id="overview-actions-heading">What to do next</h2>
+        <ul>
+          <li>
+            <Link to="/contracts">Track the showcase multisig</Link>
+            <span className="hint">
+              {' '}
+              Saves the Sepolia deployment and opens its contract page.
+            </span>
+          </li>
+          <li>
+            <Link to="/wallets">Add a wallet</Link>
+            <span className="hint">
+              {' '}
+              Saves an address this account wants to keep, with a label.
+            </span>
+          </li>
+        </ul>
+      </section>
+
       <BrowserWalletPanel />
     </main>
   )

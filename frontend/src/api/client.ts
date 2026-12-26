@@ -27,7 +27,9 @@ import {
 import type {
   ContractEventList,
   ContractList,
+  CreateContractRequest,
   CreateWalletRequest,
+  UpdateContractRequest,
   UpdateWalletRequest,
   ListContractEventsParams,
   ListContractsParams,
@@ -56,8 +58,7 @@ export type ApiClient = {
   /**
    * The caller's own tracked contracts, one page. Owner-scoped exactly like the
    * wallet list: the handler takes the owner from the bearer, so no user id is
-   * sent and none can be. Read-only: nothing in this slice creates, updates,
-   * enables or removes a record.
+   * sent and none can be.
    */
   listContracts: (params: ListContractsParams, init?: CallInit) => Promise<ContractList>
   /**
@@ -67,6 +68,30 @@ export type ApiClient = {
    * the same `404` a missing one is, and the caller cannot tell them apart.
    */
   getContract: (id: number, init?: CallInit) => Promise<TrackedContract>
+  /**
+   * Starts tracking one deployment. The owner comes from the bearer, so no user
+   * id is sent and none can be sent. Tracking the same `(address, chainId)`
+   * twice is the server's `409`; the caller decides what to show.
+   */
+  createContract: (
+    body: CreateContractRequest,
+    init?: CallInit,
+  ) => Promise<TrackedContract>
+  /**
+   * Updates the mutable fields of one tracked contract. Only the fields present
+   * in `body` are sent; `address`, `chainId` and `startBlock` are not mutable
+   * and the server rejects them, so they are never forwarded.
+   */
+  updateContract: (
+    id: number,
+    body: UpdateContractRequest,
+    init?: CallInit,
+  ) => Promise<TrackedContract>
+  /**
+   * Removes the caller's tracking relationship. Resolves only on the documented
+   * `204 No Content`; a repeated delete is a typed `404`.
+   */
+  deleteContract: (id: number, init?: CallInit) => Promise<void>
   /**
    * One page of the indexed events the server stored for a tracked contract.
    *
@@ -248,6 +273,7 @@ function unconfirmedRemoval(status: number, requestId: string | undefined): ApiE
  * the access log.
  */
 function wrongTarget(
+  resource: string,
   requestedId: number,
   returnedId: number,
   requestId: string | undefined,
@@ -255,7 +281,7 @@ function wrongTarget(
   return new ApiError({
     code: 'UNEXPECTED_RESPONSE',
     status: 200,
-    message: `the server described wallet ${String(returnedId)} for a request about wallet ${String(requestedId)}`,
+    message: `the server described ${resource} ${String(returnedId)} for a request about ${resource} ${String(requestedId)}`,
     requestId,
   })
 }
@@ -390,6 +416,70 @@ export function createApiClient(dependencies: RequestDependencies): ApiClient {
       return contract
     },
 
+    async createContract(body, init) {
+      // Selected field by field: the handler decodes with unknown fields
+      // disallowed, and the owner is the bearer.
+      const result = await request({
+        method: 'POST',
+        path: '/contracts',
+        auth: true,
+        body: {
+          address: body.address,
+          chainId: body.chainId,
+          label: body.label,
+          startBlock: body.startBlock,
+        },
+        guard: isTrackedContract,
+        signal: init?.signal,
+      })
+
+      return requireData(result)
+    },
+
+    async updateContract(id, body, init) {
+      // Only the provided mutable fields are sent. `label` and `enabled` are
+      // the whole of what this route changes; address, chain and start block
+      // are refused by the server and never assembled here.
+      const payload: { label?: string; enabled?: boolean } = {}
+      if (body.label !== undefined) {
+        payload.label = body.label
+      }
+      if (body.enabled !== undefined) {
+        payload.enabled = body.enabled
+      }
+
+      const result = await request({
+        method: 'PATCH',
+        path: `/contracts/${addressableId(id)}`,
+        auth: true,
+        body: payload,
+        guard: isTrackedContract,
+        signal: init?.signal,
+      })
+
+      const contract = requireData(result)
+
+      if (contract.id !== id) {
+        throw wrongTarget('contract', id, contract.id, result.requestId)
+      }
+
+      return contract
+    },
+
+    async deleteContract(id, init) {
+      const result = await request({
+        method: 'DELETE',
+        path: `/contracts/${addressableId(id)}`,
+        auth: true,
+        guard: isTrackedContract,
+        signal: init?.signal,
+      })
+
+      if (result.status !== 204 || result.data !== null) {
+        throw unconfirmedRemoval(result.status, result.requestId)
+      }
+    },
+
     async listContractEvents(id, params, init) {
       // The same two query parameters as every other list: no filter, no sort,
       // no page size the caller chooses. The order is the server's, and so are
@@ -470,7 +560,7 @@ export function createApiClient(dependencies: RequestDependencies): ApiClient {
       const wallet = requireData(result)
 
       if (wallet.id !== id) {
-        throw wrongTarget(id, wallet.id, result.requestId)
+        throw wrongTarget('wallet', id, wallet.id, result.requestId)
       }
 
       return wallet
@@ -513,7 +603,7 @@ export function createApiClient(dependencies: RequestDependencies): ApiClient {
       // The same target check the update applies. A read that describes another
       // record says nothing about the one being reconciled.
       if (wallet.id !== id) {
-        throw wrongTarget(id, wallet.id, result.requestId)
+        throw wrongTarget('wallet', id, wallet.id, result.requestId)
       }
 
       return wallet
