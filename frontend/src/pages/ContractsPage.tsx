@@ -148,8 +148,16 @@ function ContractResults({ contracts, pagination, page, onPage }: ContractResult
                     never a percentage, a block height or a spinner: the API does
                     not send progress, so the screen does not suggest any.
                   */}
-                  <span className="hint">{indexingLabel(contract.indexingStatus)}. </span>
-                  {indexingDescription(contract.indexingStatus)}
+                  <span
+                    className={
+                      contract.indexingStatus === 'pending'
+                        ? 'status-chip status-chip--info'
+                        : 'status-chip'
+                    }
+                  >
+                    {indexingLabel(contract.indexingStatus)}.
+                  </span>{' '}
+                  <span className="hint">{indexingDescription(contract.indexingStatus)}</span>
                 </td>
                 <td>
                   <Link to={`/contracts/${String(contract.id)}/events`}>
@@ -190,7 +198,16 @@ type EmptyContractsProps = {
  */
 function EmptyContracts({ pagination, page, onPage }: EmptyContractsProps) {
   if (pagination.totalItems === 0) {
-    return <p role="status">This account is not tracking any contracts yet.</p>
+    return (
+      <section className="status" aria-labelledby="contracts-empty-heading">
+        <h2 id="contracts-empty-heading">No tracked contracts yet</h2>
+        <p role="status">This account is not tracking any contracts yet.</p>
+        <p className="hint">
+          Use the Track a contract button above to save the showcase multisig on
+          Sepolia, or any other deployment you want indexed.
+        </p>
+      </section>
+    )
   }
 
   const pageWord = pagination.totalPages === 1 ? 'page' : 'pages'

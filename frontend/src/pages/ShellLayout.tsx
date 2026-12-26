@@ -26,7 +26,32 @@ export function ShellLayout() {
       <SkipLink targetId="main" />
 
       <header className="shell__header">
-        <strong>Web3 Wallet Dashboard</strong>
+        <span className="brand">
+          {/* Three signer nodes round a transaction square: the shape of a
+              multisig, drawn in the accent and hidden from assistive tech
+              because the name beside it says the same thing. */}
+          <svg
+            className="brand__mark"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect
+              x="7.5"
+              y="7.5"
+              width="9"
+              height="9"
+              rx="1.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            />
+            <circle cx="12" cy="3" r="1.5" fill="currentColor" />
+            <circle cx="4" cy="18" r="1.5" fill="currentColor" />
+            <circle cx="20" cy="18" r="1.5" fill="currentColor" />
+          </svg>
+          <strong>Web3 Wallet Dashboard</strong>
+        </span>
 
         <nav className="shell__nav" aria-label="Sections">
           <ul>

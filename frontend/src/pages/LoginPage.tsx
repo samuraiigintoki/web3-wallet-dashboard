@@ -67,6 +67,10 @@ export function LoginPage() {
   return (
     <main id="main" tabIndex={-1} className="page page--narrow">
       <h1>Sign in</h1>
+      <p>
+        Sign in to manage the wallets and tracked contracts of this account. It
+        runs on the Sepolia testnet only, with no real funds.
+      </p>
 
       {incoming.notice !== undefined && (
         <p className="notice" role="status">

@@ -50,6 +50,14 @@
   --state-disabled: var(--text-disabled);
   --state-unsupported: var(--state-indexing);
 
+  /* Status roles. Each is the transaction state's own hue, named for what it
+     reports: success for an indexed execute, danger for a failed request,
+     info for a result that is no longer canonical. Same values as the states
+     so the two vocabularies cannot drift. */
+  --status-success: var(--state-executed);
+  --status-danger: var(--state-error);
+  --status-info: var(--state-vanished);
+
   /* Tints. --accent-soft is the awaiting tint. A chip label is --text-1 on any
      of these: --text-2 measures Lc 74.5 to 75.0 across them, which is the bar
      itself rather than clear of it. */
@@ -70,7 +78,7 @@
   --type-lead: 1rem; /* 16px */
   --type-section: 1.1875rem; /* 19px */
   --type-panel: 1.4375rem; /* 23px */
-  --type-page: 1.75rem; /* 28px */
+  --type-page: 2rem; /* 32px */
   --type-headline: 2.5rem; /* 40px, auth surfaces only */
   --leading-body: 1.5;
   --leading-heading: 1.25;

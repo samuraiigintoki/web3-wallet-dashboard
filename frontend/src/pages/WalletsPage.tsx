@@ -534,6 +534,11 @@ export function WalletsPage() {
   return (
     <main id="main" tabIndex={-1} className="page" aria-busy={isPending}>
       <h1>Wallets</h1>
+      <p>
+        Addresses this account keeps for reference, each with a label. A saved
+        wallet is a note on this dashboard: it is not connected to a browser
+        wallet and holds no key.
+      </p>
 
       <WalletCreateForm
         dataSession={dataSession}

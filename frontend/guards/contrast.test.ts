@@ -33,6 +33,12 @@ const stateTints = {
   '--state-awaiting': '--accent-soft',
 } as const
 
+const statusTints = {
+  '--status-success': '--tint-executed',
+  '--status-danger': '--tint-error',
+  '--status-info': '--tint-vanished',
+} as const
+
 type Pair = { name: string; text: string; background: string; role: string }
 
 const pairs: Pair[] = [
@@ -92,6 +98,13 @@ const pairs: Pair[] = [
   ...Object.entries(stateTints).map(([state, tint]): Pair => ({
     name: `${state} on ${tint}`,
     text: state,
+    background: tint,
+    role: 'Non-text boundary, focus indicator',
+  })),
+  // A status chip draws its role hue on the border over the matching tint.
+  ...Object.entries(statusTints).map(([status, tint]): Pair => ({
+    name: `${status} on ${tint}`,
+    text: status,
     background: tint,
     role: 'Non-text boundary, focus indicator',
   })),
@@ -285,7 +298,8 @@ describe('the printed table', () => {
     })
 
     console.log(`\ncontrast table, ${String(pairs.length)} pairs\n` + rows.join('\n'))
-    expect(pairs).toHaveLength(43)
+    // 43 before the three status roles were measured against their tints.
+    expect(pairs).toHaveLength(46)
     expect(rows).toHaveLength(pairs.length)
   })
 })

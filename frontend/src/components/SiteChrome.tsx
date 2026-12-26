@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router'
 
 import { MULTISIG_ADDRESS } from '../provider/multisig.ts'
+import { AddressChip } from './AddressChip.tsx'
 
 /** The repository this application is published from. */
 export const REPOSITORY_URL = 'https://github.com/samuraiigintoki/web3-wallet-dashboard'
@@ -42,7 +43,7 @@ export function SiteFooter() {
       <a href={MULTISIG_EXPLORER_URL} target="_blank" rel="noreferrer noopener">
         Multisig contract on Sepolia Etherscan
       </a>
-      <span className="mono">{MULTISIG_ADDRESS}</span>
+      <AddressChip address={MULTISIG_ADDRESS} />
     </footer>
   )
 }

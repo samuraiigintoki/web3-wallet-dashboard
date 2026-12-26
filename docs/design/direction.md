@@ -84,6 +84,16 @@ The focus ring is `--accent`, 2px solid with a 2px offset, measured 9.0:1 on `--
 
 `--state-awaiting` is the same value as `--accent`, `--state-disabled` the same as `--text-disabled`, and `--state-unsupported` the same as `--state-indexing`. The three neutral states carry no tint, so a tint token exists for the five colored states only.
 
+### Status roles
+
+The three status roles name the outcome an interface reports, not a transaction state. Each is the same value as the transaction state whose hue fits, so the two vocabularies cannot drift. A status chip keeps `--text-1` for its label and puts its role hue on the border over the matching tint.
+
+| Token | OKLCH | Hex | Meaning |
+|---|---|---|---|
+| `--status-success` | `0.740 0.130 155` | `#5EC386` | the action completed |
+| `--status-danger` | `0.700 0.170 27` | `#F66D62` | the action failed, or the record is unavailable |
+| `--status-info` | `0.680 0.020 260` | `#9199A5` | the result changed outside this app |
+
 Chip tints are pinned above at 0.28 lightness in the state's own hue. A chip draws its label in `--text-1`, measured Lc 93 and 12.4 to 12.9:1 on every tint, and puts the state hue on the border, over a fill that is the state's own tint, where the hue measures 4.5 to 7.2:1 and Lc 38 to 59 against that tint, clear of the 3:1 and Lc 30 bar for non-text. Colored chip text would score Lc 38 to 59 and is not used. `disabled` and `unsupported` are never colored; they are explained in words.
 
 Naming mapping, presentation only: the interface label `indexing` renders the wire value `pending`. The API's three-value contract is unchanged, and the backend's read-time mapping still governs the wire. `indexing` is not a backend state and must not be read as one. `disabled` and `unsupported` render neutral and worded, never colored.
@@ -100,7 +110,7 @@ One family plus one mono, both OFL, self-hosted, subset.
 
 - `Geist Sans` for everything, weights 400, 500, 600. The `Instrument Sans` swap was rendered side by side with it and declined, on the pairing recorded below.
 - `Geist Mono` for addresses, transaction hashes, block numbers and raw wei strings. Nowhere else. Mono is not a costume for technical. An amount formatted in ETH is sans with tabular figures, as are balances: mono is for the raw values, not for every number on the screen.
-- Fixed rem scale, ratio about 1.2: 12 meta, 13 labels, 14 body, 16 lead, 19 section, 23 panel title, 28 page title. Auth headline may reach 40, app surfaces do not.
+- Fixed rem scale, ratio about 1.2: 12 meta, 13 labels, 14 body, 16 lead, 19 section, 23 panel title, 32 page title. Auth headline may reach 40, app surfaces do not.
 - Tabular numerals on every figure, always. No fluid clamp sizing in the app.
 - Line height 1.5 body, 1.25 headings. Body measure 65 to 75ch in prose, tables may run denser.
 
@@ -114,7 +124,7 @@ Family tokens: `--font-sans: "Geist Sans", system-ui, sans-serif` and `--font-mo
 | `--type-lead` | 16px | lead paragraphs and inputs | `--leading-body` |
 | `--type-section` | 19px | section headings | `--leading-heading` |
 | `--type-panel` | 23px | panel titles | `--leading-heading` |
-| `--type-page` | 28px | page titles | `--leading-heading` |
+| `--type-page` | 32px | page titles | `--leading-heading` |
 | `--type-headline` | 40px | auth headline only | `--leading-heading` |
 
 Line height: `--leading-body: 1.5`, `--leading-heading: 1.25`.
