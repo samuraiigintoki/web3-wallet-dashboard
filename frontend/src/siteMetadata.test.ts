@@ -25,6 +25,15 @@ describe('index.html', () => {
     expect(html).toContain('property="og:image" content="/og-image.svg"')
   })
 
+  it('preloads the sans face inside the head so the first paint skips the swap', () => {
+    const html = read('../index.html')
+    const head = html.slice(html.indexOf('<head>'), html.indexOf('</head>'))
+
+    expect(head).toContain('rel="preload"')
+    expect(head).toContain('/src/fonts/geist-latin-wght-normal.woff2')
+    expect(html.trimEnd().endsWith('</html>')).toBe(true)
+  })
+
   it('references a favicon this repository ships rather than a remote host', () => {
     const html = read('../index.html')
 
