@@ -19,6 +19,7 @@ import {
   type TrackedContract,
 } from '../api/index.ts'
 import { useAuth } from '../auth/useAuth.ts'
+import { WakeNotice } from '../ui/WakeNotice.tsx'
 import {
   contractEventListQuery,
   contractQuery,
@@ -239,7 +240,12 @@ type ContractQuery = UseQueryResult<TrackedContract, Error>
  */
 function ContractContext({ contractId, contract }: { contractId: number; contract: ContractQuery }) {
   if (contract.isPending) {
-    return <p role="status">Loading the contract.</p>
+    return (
+      <>
+        <p role="status">Loading the contract.</p>
+        <WakeNotice />
+      </>
+    )
   }
 
   if (contract.error !== null) {
@@ -325,7 +331,12 @@ function EventResults({
   }
 
   if (isPending) {
-    return <p role="status">Loading indexed events.</p>
+    return (
+      <>
+        <p role="status">Loading indexed events.</p>
+        <WakeNotice />
+      </>
+    )
   }
 
   if (events === undefined || pagination === undefined) {

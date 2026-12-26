@@ -36,7 +36,7 @@ export function describeApiError(error: unknown): string {
     case 'TIMEOUT':
       return 'The server took too long to respond. Please try again.'
     case 'NETWORK_ERROR':
-      return 'The server could not be reached. Check that the API is running.'
+      return 'The server could not be reached. Please try again in a moment.'
     case 'ABORTED':
       return 'The request was cancelled.'
     case 'INVALID_JSON':
