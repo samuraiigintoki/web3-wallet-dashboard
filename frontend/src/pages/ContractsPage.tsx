@@ -3,6 +3,7 @@ import { useCallback } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
 import { describeApiError, type Pagination, type TrackedContract } from '../api/index.ts'
+import { AddressChip } from '../components/AddressChip.tsx'
 import { useAuth } from '../auth/useAuth.ts'
 import { contractListQuery } from '../contracts/contractQueries.ts'
 import { indexingDescription, indexingLabel } from '../contracts/indexing.ts'
@@ -114,7 +115,9 @@ function ContractResults({ contracts, pagination, page, onPage }: ContractResult
             {contracts.map((contract) => (
               <tr key={contract.id}>
                 <td>{contract.label === '' ? <span className="hint">No label</span> : contract.label}</td>
-                <td className="mono">{contract.address}</td>
+                <td>
+                  <AddressChip address={contract.address} />
+                </td>
                 <td>{String(contract.chainId)}</td>
                 <td>{contract.enabled ? 'Yes' : 'No'}</td>
                 <td>{String(contract.startBlock)}</td>

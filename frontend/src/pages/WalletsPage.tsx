@@ -13,6 +13,7 @@ import { useAuth } from '../auth/useAuth.ts'
 import type { IdentityRef } from '../data/identityKeys.ts'
 import { MAX_PAGE, parsePageParam } from '../data/page.ts'
 import { refreshWalletLists, walletListQuery } from '../wallets/walletQueries.ts'
+import { AddressChip } from '../components/AddressChip.tsx'
 import { ConfirmRemoveWallet } from '../wallets/ConfirmRemoveWallet.tsx'
 import { WalletCreateForm } from '../wallets/WalletCreateForm.tsx'
 import { WalletLabelEditor } from '../wallets/WalletLabelEditor.tsx'
@@ -757,7 +758,9 @@ function WalletResults({
                     </>
                   )}
                 </td>
-                <td>{wallet.address}</td>
+                <td>
+                  <AddressChip address={wallet.address} />
+                </td>
                 <td>{wallet.chainId}</td>
                 <td>{wallet.createdAt}</td>
               </tr>
