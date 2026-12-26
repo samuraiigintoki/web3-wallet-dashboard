@@ -406,6 +406,17 @@
     vertical-align: top;
   }
 
+  /* A narrow screen scrolls the table inside its own box instead of squeezing
+     an address into a one-character column: the address stays on one line and
+     the row grows wider rather than taller. */
+  .table {
+    min-inline-size: 52rem;
+  }
+
+  .table .address-chip__text {
+    white-space: nowrap;
+  }
+
   .table tbody tr:hover {
     background: var(--bg-3);
   }
@@ -520,8 +531,10 @@
   }
 
   .address-chip__copy {
+    flex: none;
     min-block-size: 0;
     padding: 0 var(--space-2);
+    white-space: nowrap;
     border-color: var(--line-control);
     background: var(--bg-1);
     color: var(--text-1);
