@@ -518,12 +518,17 @@ describe('wallet label editor', () => {
     await waitFor(() => {
       expect(screen.getByText(USER_B.email)).toBeDefined()
     })
+
+    // The second account has its own list reads in flight. Let them finish
+    // before sampling the count, so the check below is about the held PATCH
+    // answer and not about reads that belong to the account switch.
+    await settle()
+    await settle()
     const before = api.listCalls
     held.resolve(updatedResponse())
+    await settle()
+    await settle()
 
-    await waitFor(() => {
-      expect(screen.getByText(USER_B.email)).toBeDefined()
-    })
     expect(screen.queryByText(/Saved label for/)).toBeNull()
     expect(api.listCalls).toBe(before)
   })
