@@ -1,48 +1,61 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 /**
- * An address, shortened for the row and whole for anyone who needs it.
+ * An address with a copy control.
  *
- * The visible text is short so a table row stays readable, and the full value
- * is always one of: the title, the accessible name of the copy control, and the
- * live region the copy confirms into. A copy that the browser refuses is
- * announced too: a silent failure would leave the person pasting the previous
- * clipboard contents.
+ * The whole address stays on screen: a shortened hex string cannot be checked
+ * against another record by eye, and the table already wraps it. The copy
+ * control carries the full value in its accessible name, and its own label
+ * reports the outcome, including a refusal from the browser: a silent failure
+ * would leave the person pasting the previous clipboard contents. The label
+ * returns to "Copy" after a moment so the row reads the same as the one above.
  */
 export function AddressChip({ address, href }: { address: string; href?: string }) {
-  const [status, setStatus] = useState('')
+  const [outcome, setOutcome] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const short = address.length > 14 ? `${address.slice(0, 6)}…${address.slice(-4)}` : address
+  useEffect(() => {
+    return () => {
+      if (timer.current !== null) {
+        clearTimeout(timer.current)
+      }
+    }
+  }, [])
+
+  const settle = (value: 'copied' | 'failed'): void => {
+    setOutcome(value)
+    if (timer.current !== null) {
+      clearTimeout(timer.current)
+    }
+    timer.current = setTimeout(() => setOutcome('idle'), 2000)
+  }
 
   const copy = (): void => {
     if (typeof navigator === 'undefined' || !navigator.clipboard) {
-      setStatus('Copy is not available in this browser')
+      settle('failed')
       return
     }
 
     navigator.clipboard.writeText(address).then(
-      () => setStatus('Address copied'),
-      () => setStatus('Copy failed'),
+      () => settle('copied'),
+      () => settle('failed'),
     )
   }
 
+  const label = outcome === 'copied' ? 'Copied' : outcome === 'failed' ? 'Copy failed' : 'Copy'
+
   return (
     <span className="address-chip">
-      {href ? (
-        <a className="address-chip__text mono" href={href} target="_blank" rel="noreferrer noopener" title={address}>
-          {short}
-        </a>
+      {href === undefined ? (
+        <span className="address-chip__text mono">{address}</span>
       ) : (
-        <span className="address-chip__text mono" title={address}>
-          {short}
-        </span>
+        <a className="address-chip__text mono" href={href} target="_blank" rel="noreferrer noopener">
+          {address}
+        </a>
       )}
       <button type="button" className="address-chip__copy" onClick={copy} aria-label={`Copy ${address}`}>
-        Copy
+        {label}
       </button>
-      <span className="address-chip__status" role="status">
-        {status}
-      </span>
     </span>
   )
 }

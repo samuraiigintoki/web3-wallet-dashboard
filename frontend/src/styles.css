@@ -469,6 +469,7 @@
 
   .address-chip__text {
     color: var(--text-1);
+    overflow-wrap: anywhere;
   }
 
   .address-chip__copy {
@@ -484,14 +485,6 @@
 
   .address-chip__copy:hover:not(:disabled) {
     background: var(--bg-3);
-  }
-
-  .address-chip__status {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 
   /* --------------------------------------------------------------- motion */
