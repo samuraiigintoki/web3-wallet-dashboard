@@ -1,5 +1,9 @@
 # Deployment
 
+The showcase target (Vercel frontend, Railway API + indexer, Railway PostgreSQL
+16) is documented in [docs/showcase-deployment.md](showcase-deployment.md). This
+file keeps the older Render + Neon staging runbook.
+
 How this repository is deployed to staging, how to roll it back, and what the
 staging environment does not promise.
 

@@ -96,46 +96,48 @@ function ContractResults({ contracts, pagination, page, onPage }: ContractResult
         {`Showing ${String(contracts.length)} of ${String(pagination.totalItems)} tracked contracts.`}
       </p>
 
-      <table className="table">
-        <caption>Tracked contracts</caption>
-        <thead>
-          <tr>
-            <th scope="col">Label</th>
-            <th scope="col">Address</th>
-            <th scope="col">Chain ID</th>
-            <th scope="col">Enabled</th>
-            <th scope="col">Start block</th>
-            <th scope="col">Indexing</th>
-            <th scope="col">Events</th>
-          </tr>
-        </thead>
-        <tbody>
-          {contracts.map((contract) => (
-            <tr key={contract.id}>
-              <td>{contract.label === '' ? <span className="hint">No label</span> : contract.label}</td>
-              <td className="mono">{contract.address}</td>
-              <td>{String(contract.chainId)}</td>
-              <td>{contract.enabled ? 'Yes' : 'No'}</td>
-              <td>{String(contract.startBlock)}</td>
-              <td>
-                {/*
-                  Availability, said in words, with the reason beside it. It is
-                  never a percentage, a block height or a spinner: the API does
-                  not send progress, so the screen does not suggest any.
-                */}
-                <span className="hint">{indexingLabel(contract.indexingStatus)}. </span>
-                {indexingDescription(contract.indexingStatus)}
-              </td>
-              <td>
-                <Link to={`/contracts/${String(contract.id)}/events`}>
-                  View events
-                  <span className="hint"> for {contract.label === '' ? contract.address : contract.label}</span>
-                </Link>
-              </td>
+      <div className="table-scroll">
+        <table className="table">
+          <caption>Tracked contracts</caption>
+          <thead>
+            <tr>
+              <th scope="col">Label</th>
+              <th scope="col">Address</th>
+              <th scope="col">Chain ID</th>
+              <th scope="col">Enabled</th>
+              <th scope="col">Start block</th>
+              <th scope="col">Indexing</th>
+              <th scope="col">Events</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {contracts.map((contract) => (
+              <tr key={contract.id}>
+                <td>{contract.label === '' ? <span className="hint">No label</span> : contract.label}</td>
+                <td className="mono">{contract.address}</td>
+                <td>{String(contract.chainId)}</td>
+                <td>{contract.enabled ? 'Yes' : 'No'}</td>
+                <td>{String(contract.startBlock)}</td>
+                <td>
+                  {/*
+                    Availability, said in words, with the reason beside it. It is
+                    never a percentage, a block height or a spinner: the API does
+                    not send progress, so the screen does not suggest any.
+                  */}
+                  <span className="hint">{indexingLabel(contract.indexingStatus)}. </span>
+                  {indexingDescription(contract.indexingStatus)}
+                </td>
+                <td>
+                  <Link to={`/contracts/${String(contract.id)}/events`}>
+                    View events
+                    <span className="hint"> for {contract.label === '' ? contract.address : contract.label}</span>
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <PageControls
         pagination={pagination}

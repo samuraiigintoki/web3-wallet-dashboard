@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import type { QueryClient } from '@tanstack/react-query'
 
 import { AuthProvider } from './auth/AuthProvider.tsx'
+import { SiteChrome } from './components/SiteChrome.tsx'
 import { QueryProvider } from './data/QueryProvider.tsx'
 import { LoginPage } from './pages/LoginPage.tsx'
 import { OverviewPage } from './pages/OverviewPage.tsx'
@@ -29,21 +30,23 @@ export function AppRoutes({ queryClient }: { queryClient?: QueryClient } = {}) {
   return (
     <QueryProvider client={queryClient}>
       <Routes>
-        <Route element={<GuestOnly />}>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-        </Route>
-
-        <Route element={<RequireAuth />}>
-          <Route path="/" element={<ShellLayout />}>
-            <Route index element={<OverviewPage />} />
-            <Route path="wallets" element={<WalletsPage />} />
-            <Route path="contracts" element={<ContractsPage />} />
-            <Route path="contracts/:id/events" element={<ContractEventsPage />} />
+        <Route element={<SiteChrome />}>
+          <Route element={<GuestOnly />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
           </Route>
-        </Route>
 
-        <Route path="*" element={<NotFoundPage />} />
+          <Route element={<RequireAuth />}>
+            <Route path="/" element={<ShellLayout />}>
+              <Route index element={<OverviewPage />} />
+              <Route path="wallets" element={<WalletsPage />} />
+              <Route path="contracts" element={<ContractsPage />} />
+              <Route path="contracts/:id/events" element={<ContractEventsPage />} />
+            </Route>
+          </Route>
+
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
       </Routes>
     </QueryProvider>
   )
