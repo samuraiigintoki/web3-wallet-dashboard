@@ -44,7 +44,7 @@ export default defineConfig(({ mode }) => {
       // this machine even with an idle load average, and every 5s default turned
       // into a timeout under load. 15s leaves room for the same assertions to
       // finish without changing any of them.
-      testTimeout: 15000,
+      testTimeout: 30000,
     },
   }
 })
