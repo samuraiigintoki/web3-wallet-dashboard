@@ -198,6 +198,32 @@ export type Chain = {
  * disallowed, so a fourth key is a 400 rather than an ignored extra, and the
  * owner is never a body field the client could get wrong.
  */
+/**
+ * POST /api/v1/contracts, the request body.
+ *
+ * `address` and `chainId` together identify the deployment: tracking the same
+ * pair twice as the same user is a 409. `startBlock` is where indexing begins
+ * and is honoured on first create only; a later tracking of the same deployment
+ * returns the stored value.
+ */
+export type CreateContractRequest = {
+  address: string
+  chainId: number
+  label: string
+  startBlock: number
+}
+
+/**
+ * PATCH /api/v1/contracts/{id}, the request body.
+ *
+ * `label` and `enabled` are the only mutable fields; both are optional and
+ * independent, and an absent field leaves it unchanged.
+ */
+export type UpdateContractRequest = {
+  label?: string
+  enabled?: boolean
+}
+
 export type CreateWalletRequest = {
   address: string
   chainId: number

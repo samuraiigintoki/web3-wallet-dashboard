@@ -60,3 +60,19 @@ export function walletFieldErrorsFrom(
 ): Partial<Record<WalletFormField, string>> {
   return pick(error, WALLET_FIELDS)
 }
+
+/** The fields the track-contract form renders, in the order they appear. */
+export type ContractFormField = 'address' | 'chainId' | 'label' | 'startBlock'
+
+const CONTRACT_FIELDS: readonly ContractFormField[] = [
+  'address',
+  'chainId',
+  'label',
+  'startBlock',
+]
+
+export function contractFieldErrorsFrom(
+  error: unknown,
+): Partial<Record<ContractFormField, string>> {
+  return pick(error, CONTRACT_FIELDS)
+}

@@ -9,6 +9,7 @@ import { OverviewPage } from './pages/OverviewPage.tsx'
 import { RegisterPage } from './pages/RegisterPage.tsx'
 import { ShellLayout } from './pages/ShellLayout.tsx'
 import { WalletsPage } from './pages/WalletsPage.tsx'
+import { ContractDetailPage } from './contracts/ContractDetailPage.tsx'
 import { ContractEventsPage } from './pages/ContractEventsPage.tsx'
 import { ContractsPage } from './pages/ContractsPage.tsx'
 import { NotFoundPage } from './pages/placeholders.tsx'
@@ -41,6 +42,7 @@ export function AppRoutes({ queryClient }: { queryClient?: QueryClient } = {}) {
               <Route index element={<OverviewPage />} />
               <Route path="wallets" element={<WalletsPage />} />
               <Route path="contracts" element={<ContractsPage />} />
+              <Route path="contracts/:id" element={<ContractDetailPage />} />
               <Route path="contracts/:id/events" element={<ContractEventsPage />} />
             </Route>
           </Route>

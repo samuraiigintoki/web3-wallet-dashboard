@@ -52,6 +52,9 @@ function dataSessionFor(identity: { userId: number; generation: number }) {
       getWallet: vi.fn(),
       listContracts: vi.fn(),
       getContract: vi.fn(),
+      createContract: vi.fn(),
+      updateContract: vi.fn(),
+      deleteContract: vi.fn(),
       listContractEvents: vi.fn(),
     },
   }

@@ -22,11 +22,10 @@ export type Session =
  * and may correct its label, and it may not register, sign in or end a session
  * on the side.
  *
- * The contract reads are here and their write siblings are not. The contract
- * list, one contract and its indexed events are all reads, owner-scoped by the
- * bearer like the wallet list, and the screens that show them cannot create,
- * update, enable, delete or re-index anything even by accident: the capability
- * they are handed has no such call in it.
+ * The contract calls here are the same owner-scoped set the wallet routes
+ * expose: the list, one contract, its indexed events, and the create, update
+ * and delete that the Contracts screen and contract page use. Every one of
+ * them takes the owner from the bearer, so no call can name another account.
  *
  * The catalog is absent by design. `GET /api/v1/chains` is public and belongs
  * to no identity, so it is fetched through its own client rather than handed to
@@ -41,6 +40,9 @@ export type DataClient = Pick<
   | 'getWallet'
   | 'listContracts'
   | 'getContract'
+  | 'createContract'
+  | 'updateContract'
+  | 'deleteContract'
   | 'listContractEvents'
 >
 
