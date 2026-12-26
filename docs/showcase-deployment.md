@@ -16,7 +16,7 @@ The older Render + Neon staging environment and its rollback notes remain in
 | `vercel.json` | Builds `frontend/` from the repository root, publishes `frontend/dist`, rewrites every path to `index.html` for client-side routes, and sets the same security headers as `render.yaml` |
 | `package.json` | Pins the project root to Node 24 for Vercel through `engines.node` |
 | `railway.json` | Builds the root `Dockerfile` with the Dockerfile builder and gates deploys on `/health/ready` |
-| `Dockerfile` | Builds the API and migration binaries from `backend/`; its default command is `backend/scripts/docker-start.sh` |
+| `Dockerfile` | Builds the API and migration binaries from `backend/`; its default command is `/usr/local/bin/start`, copied from `backend/scripts/docker-start.sh` |
 | `backend/scripts/docker-start.sh` | Runs `migrate up` and then `exec`s the API; migrations are on unless `RUN_MIGRATIONS=off` |
 
 The API reads the platform port from `PORT` when `ADDR` is unset and listens on
@@ -42,8 +42,8 @@ Never commit values for `DATABASE_URL`, `EVM_RPC_URL`, or any credential.
 
 `VITE_API_BASE_URL` is compiled into the browser bundle and is public by
 definition. It must use HTTPS in production, must contain no credentials, and
-must match the origin in `CORS_ALLOWED_ORIGINS`. The frontend validates the
-value's shape at build time (absolute URL, no embedded credentials); the API
+its origin must match an entry in `CORS_ALLOWED_ORIGINS`. The frontend validates
+the value's shape at build time (absolute URL, no embedded credentials); the API
 refuses to start with a CORS origin that is not HTTPS outside loopback, so the
 two values must be set to match by hand at deploy time. Local development does
 not need either value: Vite proxies `/api` to `http://localhost:8080`, so local

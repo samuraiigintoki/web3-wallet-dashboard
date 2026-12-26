@@ -23,9 +23,9 @@ func TestRailwayConfigBuildsTheDockerfileAndChecksReadiness(t *testing.T) {
 			DockerfilePath string `json:"dockerfilePath"`
 		} `json:"build"`
 		Deploy struct {
-			HealthcheckPath   string `json:"healthcheckPath"`
-			HealthcheckTimeout int   `json:"healthcheckTimeout"`
-			RestartPolicyType string `json:"restartPolicyType"`
+			HealthcheckPath    string `json:"healthcheckPath"`
+			HealthcheckTimeout int    `json:"healthcheckTimeout"`
+			RestartPolicyType  string `json:"restartPolicyType"`
 		} `json:"deploy"`
 	}
 	if err := json.Unmarshal(raw, &config); err != nil {
