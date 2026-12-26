@@ -40,7 +40,7 @@ export function ContractsPage() {
   )
 
   return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       <h1>Contracts</h1>
       <p>
         The contracts this account tracks. These are saved records: being here

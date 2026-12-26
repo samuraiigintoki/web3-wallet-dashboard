@@ -87,7 +87,7 @@ export function RegisterPage() {
   }
 
   return (
-    <main className="page page--narrow">
+    <main id="main" tabIndex={-1} className="page page--narrow">
       <h1>Create an account</h1>
 
       <form className="form" onSubmit={handleSubmit} noValidate>

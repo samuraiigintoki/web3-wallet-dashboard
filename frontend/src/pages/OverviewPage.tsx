@@ -13,7 +13,7 @@ import { BrowserWalletPanel } from '../provider/BrowserWalletPanel.tsx'
  */
 export function OverviewPage() {
   return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       <h1>Overview</h1>
       <p>
         You are signed in. Your saved wallets, the contracts this account tracks

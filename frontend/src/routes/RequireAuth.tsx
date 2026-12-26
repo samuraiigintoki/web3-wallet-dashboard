@@ -15,7 +15,7 @@ export function RequireAuth() {
 
   if (session.status === 'unavailable') {
     return (
-      <main className="page">
+      <main id="main" tabIndex={-1} className="page">
         <div className="status">
           <h1>The service is unavailable</h1>
           <p role="status">

@@ -523,7 +523,7 @@ export function WalletsPage() {
 
   if (dataSession === null) {
     return (
-      <main className="page">
+      <main id="main" tabIndex={-1} className="page">
         <h1>Wallets</h1>
         <p role="status">Waiting for your session.</p>
       </main>
@@ -531,7 +531,7 @@ export function WalletsPage() {
   }
 
   return (
-    <main className="page" aria-busy={isPending}>
+    <main id="main" tabIndex={-1} className="page" aria-busy={isPending}>
       <h1>Wallets</h1>
 
       <WalletCreateForm
