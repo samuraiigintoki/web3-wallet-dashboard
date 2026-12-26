@@ -23,7 +23,9 @@ func TestRailwayConfigBuildsTheDockerfileAndChecksReadiness(t *testing.T) {
 			DockerfilePath string `json:"dockerfilePath"`
 		} `json:"build"`
 		Deploy struct {
-			HealthcheckPath string `json:"healthcheckPath"`
+			HealthcheckPath   string `json:"healthcheckPath"`
+			HealthcheckTimeout int   `json:"healthcheckTimeout"`
+			RestartPolicyType string `json:"restartPolicyType"`
 		} `json:"deploy"`
 	}
 	if err := json.Unmarshal(raw, &config); err != nil {
@@ -41,5 +43,11 @@ func TestRailwayConfigBuildsTheDockerfileAndChecksReadiness(t *testing.T) {
 	}
 	if config.Deploy.HealthcheckPath != "/health/ready" {
 		t.Errorf("deploy.healthcheckPath = %q, want /health/ready", config.Deploy.HealthcheckPath)
+	}
+	if config.Deploy.HealthcheckTimeout != 300 {
+		t.Errorf("deploy.healthcheckTimeout = %d, want 300", config.Deploy.HealthcheckTimeout)
+	}
+	if config.Deploy.RestartPolicyType != "ON_FAILURE" {
+		t.Errorf("deploy.restartPolicyType = %q, want ON_FAILURE", config.Deploy.RestartPolicyType)
 	}
 }
