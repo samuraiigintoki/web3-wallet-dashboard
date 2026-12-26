@@ -41,26 +41,33 @@ Never commit values for `DATABASE_URL`, `EVM_RPC_URL`, or any credential.
 | `VITE_API_BASE_URL` | Vercel frontend | `https://<railway-api-domain>/api/v1`, using the HTTPS Railway domain |
 
 `VITE_API_BASE_URL` is compiled into the browser bundle and is public by
-definition. It must be HTTPS in production, must contain no credentials, and
-must match the origin in `CORS_ALLOWED_ORIGINS`. The frontend refuses to build
-with a malformed value, and the API refuses to start with an invalid CORS
-origin. Local development does not need either value: Vite proxies `/api` to
-`http://localhost:8080`, so local calls are same-origin.
+definition. It must use HTTPS in production, must contain no credentials, and
+must match the origin in `CORS_ALLOWED_ORIGINS`. The frontend validates the
+value's shape at build time (absolute URL, no embedded credentials); the API
+refuses to start with a CORS origin that is not HTTPS outside loopback, so the
+two values must be set to match by hand at deploy time. Local development does
+not need either value: Vite proxies `/api` to `http://localhost:8080`, so local
+calls are same-origin.
 
 ## Railway (API, indexer and database)
 
-1. Create a Railway project and add a PostgreSQL service. Confirm it is
-   PostgreSQL 16, matching `docker-compose.yml` and the CI database.
+1. Create a Railway project and add a PostgreSQL service. Name it `Postgres`
+   so `${{Postgres.DATABASE_URL}}` resolves in step 3. Select PostgreSQL 16,
+   matching `docker-compose.yml` and the CI database.
 2. Add a service from this GitHub repository, using the showcase branch while
-   the PR is open and `main` after it merges. Railway reads `railway.json` and
-   builds the root `Dockerfile`. Do not set a custom start command: the image's
-   `CMD` runs the migrate-then-serve script.
+   the PR is open. Railway reads `railway.json` and builds the root
+   `Dockerfile`. Do not set a custom start command: the image's `CMD` runs the
+   migrate-then-serve script. After the PR merges, change both the API and
+   frontend services' source branch to `main`; otherwise deploys stop when the
+   showcase branch is deleted.
 3. In the API service's Variables, set `DATABASE_URL` to
    `${{Postgres.DATABASE_URL}}`, set `CORS_ALLOWED_ORIGINS` to the Vercel
    production origin, set `EVM_RPC_URL` to a Sepolia HTTPS RPC endpoint, and set
    `LOG_LEVEL=info`. Leave `PORT`, `ADDR`, and `RUN_MIGRATIONS` unset.
-4. Under Settings > Networking, generate a public HTTPS domain for the API.
-   Railway injects `PORT`; the Go server binds `:PORT` and answers on it.
+4. Under Settings > Networking, generate a public HTTPS domain for the API and
+   point it at the port the API listens on (`:PORT`, exposed as 8080 in the
+   `Dockerfile`). Railway injects `PORT`; the Go server binds `:PORT` and
+   answers on it.
 5. Deploy. The container runs migrations, starts the API and the indexer if
    `EVM_RPC_URL` is set, and becomes healthy when `/health/ready` returns 200
    and the database answers.

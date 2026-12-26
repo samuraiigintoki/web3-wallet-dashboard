@@ -61,11 +61,13 @@ describe('vercel.json', () => {
   })
 
   it('sends the same security headers as the existing deployment configuration', () => {
-    const keys = (config.headers ?? []).flatMap((entry) => entry.headers.map((h) => h.key))
+    const headers = (config.headers ?? [])
+      .flatMap((entry) => entry.headers)
+      .reduce<Record<string, string>>((acc, h) => Object.assign(acc, { [h.key]: h.value }), {})
 
-    expect(keys).toContain('X-Content-Type-Options')
-    expect(keys).toContain('Referrer-Policy')
-    expect(keys).toContain('X-Frame-Options')
-    expect(keys).toContain('Permissions-Policy')
+    expect(headers['X-Content-Type-Options']).toBe('nosniff')
+    expect(headers['Referrer-Policy']).toBe('no-referrer')
+    expect(headers['X-Frame-Options']).toBe('DENY')
+    expect(headers['Permissions-Policy']).toBe('geolocation=(), microphone=(), camera=()')
   })
 })
