@@ -135,6 +135,19 @@
     font-weight: 600;
   }
 
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .brand__mark {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    flex: none;
+    color: var(--accent);
+  }
+
   .shell__nav ul {
     display: flex;
     gap: var(--space-1);
@@ -172,6 +185,13 @@
     margin-inline-start: auto;
     color: var(--text-2);
     font-size: var(--type-label);
+  }
+
+  /* A long address or email wraps inside the header instead of pushing the
+     nav and the sign-out control off a narrow screen. */
+  .shell__identity > span {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
   /* ------------------------------------------------------------- controls */
@@ -457,6 +477,33 @@
   .stat__hint {
     color: var(--text-2);
     font-size: var(--type-meta);
+  }
+
+  /* ----------------------------------------------------------- status chip */
+
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--bg-2);
+    color: var(--text-1);
+    font-size: var(--type-meta);
+  }
+
+  .status-chip--info {
+    border-color: var(--status-info);
+  }
+
+  .status-chip--success {
+    border-color: var(--status-success);
+    background: var(--tint-executed);
+  }
+
+  .status-chip--danger {
+    border-color: var(--status-danger);
+    background: var(--tint-error);
   }
 
   /* --------------------------------------------------------- address chip */

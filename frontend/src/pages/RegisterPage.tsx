@@ -89,6 +89,10 @@ export function RegisterPage() {
   return (
     <main id="main" tabIndex={-1} className="page page--narrow">
       <h1>Create an account</h1>
+      <p>
+        An account keeps the wallets and tracked contracts of this dashboard.
+        It runs on the Sepolia testnet only, with no real funds.
+      </p>
 
       <form className="form" onSubmit={handleSubmit} noValidate>
         <div className="field">
