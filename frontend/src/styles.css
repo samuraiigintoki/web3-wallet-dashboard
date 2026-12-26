@@ -416,6 +416,77 @@
     color: var(--text-2);
   }
 
+
+  /* ----------------------------------------------------------- dashboard */
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--space-4);
+    margin-block-end: var(--space-5);
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--pad-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    background: var(--bg-1);
+    color: var(--text-1);
+    text-decoration: none;
+  }
+
+  .stat:hover {
+    border-color: var(--line-strong);
+    background: var(--bg-3);
+  }
+
+  .stat__label {
+    color: var(--text-2);
+    font-size: var(--type-label);
+  }
+
+  .stat__value {
+    font-size: var(--type-panel);
+    font-weight: 600;
+    line-height: var(--leading-heading);
+  }
+
+  .stat__hint {
+    color: var(--text-2);
+    font-size: var(--type-meta);
+  }
+
+  /* --------------------------------------------------------- address chip */
+
+  .address-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .address-chip__text {
+    color: var(--text-1);
+    overflow-wrap: anywhere;
+  }
+
+  .address-chip__copy {
+    min-block-size: 0;
+    padding: 0 var(--space-2);
+    border-color: var(--line-control);
+    background: var(--bg-1);
+    color: var(--text-1);
+    font-size: var(--type-meta);
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  .address-chip__copy:hover:not(:disabled) {
+    background: var(--bg-3);
+  }
+
   /* --------------------------------------------------------------- motion */
 
   @keyframes enter {
