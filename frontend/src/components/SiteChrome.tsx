@@ -18,7 +18,7 @@ export const MULTISIG_EXPLORER_URL = `https://sepolia.etherscan.io/address/${MUL
  */
 export function NetworkNotice() {
   return (
-    <p className="network-notice" role="note">
+    <p className="network-notice">
       <span className="network-notice__badge">Ethereum Sepolia</span>
       <span>Testnet only - do not use real funds.</span>
     </p>

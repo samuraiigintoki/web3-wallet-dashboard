@@ -38,8 +38,8 @@ describe('the network notice', () => {
       expect(screen.getByRole('heading', { name: 'Overview' })).toBeDefined()
     })
 
-    expect(screen.getByRole('note').textContent).toContain('Ethereum Sepolia')
-    expect(screen.getByRole('note').textContent).toContain('Testnet only')
+    expect(screen.getByText('Ethereum Sepolia')).toBeDefined()
+    expect(screen.getByText('Testnet only - do not use real funds.')).toBeDefined()
   })
 })
 
