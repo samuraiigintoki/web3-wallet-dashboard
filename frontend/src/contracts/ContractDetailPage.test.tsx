@@ -95,7 +95,7 @@ beforeEach(() => {
 })
 
 describe('track contract form', () => {
-  it('prefills the showcase deployment and creates the tracking with the start block typed', async () => {
+  it('prefills the showcase deployment and its deployment block, then creates it on confirm', async () => {
     const user = userEvent.setup()
     const fetchStub = apiFetch()
     renderApp({ path: '/contracts', storage: memoryStorage('stored-token') })
@@ -106,9 +106,11 @@ describe('track contract form', () => {
     expect(
       (screen.getByLabelText('Contract address') as HTMLInputElement).value.toLowerCase(),
     ).toBe(CONTRACT.address)
-    expect((screen.getByLabelText('Start block') as HTMLInputElement).value).toBe('')
+    expect((screen.getByLabelText('Start block') as HTMLInputElement).value).toBe('11831568')
+    expect((screen.getByLabelText('Label') as HTMLInputElement).value).toBe(
+      'SolHuger Showcase Multisig',
+    )
 
-    await user.type(screen.getByLabelText('Start block'), '5800000')
     await user.click(screen.getByRole('button', { name: 'Track contract' }))
 
     await waitFor(() => {
@@ -120,8 +122,8 @@ describe('track contract form', () => {
     expect(bodyOf(post)).toEqual({
       address: CONTRACT.address,
       chainId: 11155111,
-      label: 'SolHuger showcase multisig',
-      startBlock: 5800000,
+      label: 'SolHuger Showcase Multisig',
+      startBlock: 11831568,
     })
   })
 
@@ -131,7 +133,7 @@ describe('track contract form', () => {
     renderApp({ path: '/contracts', storage: memoryStorage('stored-token') })
 
     await user.click(await screen.findByRole('button', { name: 'Track a contract' }))
-    await user.click(await screen.findByRole('button', { name: 'Track showcase multisig' }))
+    await user.clear(screen.getByLabelText('Start block'))
     await user.click(screen.getByRole('button', { name: 'Track contract' }))
 
     expect(await screen.findByText('Enter the deployment block.')).toBeDefined()

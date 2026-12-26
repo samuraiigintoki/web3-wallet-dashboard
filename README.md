@@ -1,4 +1,8 @@
-# Web3 Wallet Dashboard
+# Vaultline — Multisig Operations Console
+
+Multisig operations, clearly indexed. Vaultline is an Ethereum multisig operations console for tracking contracts, reviewing indexed events and safely coordinating threshold-approved transactions without giving the application custody of your keys.
+
+> Working public brand name. The GitHub repository keeps its historical name.
 
 [![CI](https://github.com/samuraiigintoki/web3-wallet-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/samuraiigintoki/web3-wallet-dashboard/actions/workflows/ci.yml)
 

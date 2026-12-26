@@ -18,11 +18,20 @@ describe('index.html', () => {
   it('titles the document and describes it for a search result', () => {
     const html = read('../index.html')
 
-    // The brand is set with non-breaking spaces so it holds on one line; the
-    // title in index.html and the PRODUCT_NAME constant agree character for
+    // The title in index.html and the PRODUCT_NAME constant agree character for
     // character (guards/tokens.test.ts holds the pair).
-    expect(html).toContain('<title>Web3&nbsp;Wallet&nbsp;Dashboard</title>')
+    expect(html).toContain('<title>Vaultline — Multisig Operations Console</title>')
     expect(html).toMatch(/<meta\s+name="description"\s+content="[^"]{20,}"\s*\/>/)
+    expect(html).toContain('property="og:image" content="/og-image.svg"')
+  })
+
+  it('preloads the sans face inside the head so the first paint skips the swap', () => {
+    const html = read('../index.html')
+    const head = html.slice(html.indexOf('<head>'), html.indexOf('</head>'))
+
+    expect(head).toContain('rel="preload"')
+    expect(head).toContain('/src/fonts/geist-latin-wght-normal.woff2')
+    expect(html.trimEnd().endsWith('</html>')).toBe(true)
   })
 
   it('references a favicon this repository ships rather than a remote host', () => {

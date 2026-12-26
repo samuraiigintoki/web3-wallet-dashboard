@@ -10,6 +10,7 @@ import { contractListQuery } from '../contracts/contractQueries.ts'
 import { indexingDescription, indexingLabel } from '../contracts/indexing.ts'
 import { PageControls } from '../data/PageControls.tsx'
 import { parsePageParam } from '../data/page.ts'
+import { SEPOLIA_CHAIN_ID } from '../provider/multisig.ts'
 
 /**
  * The tracked contracts of the signed-in account.
@@ -53,9 +54,10 @@ export function ContractsPage() {
     <main id="main" tabIndex={-1} className="page">
       <h1>Contracts</h1>
       <p>
-        The contracts this account tracks. These are saved records: being here
-        does not mean a contract is deployed, that this app has read it, or that
-        you own it.
+        Track Sepolia multisig contracts, monitor indexing progress and review
+        their on-chain activity. These are saved records: being here does not
+        mean a contract is deployed, that this app has read it, or that you own
+        it.
       </p>
 
       {dataSession !== null && (
@@ -121,7 +123,7 @@ function ContractResults({ contracts, pagination, page, onPage }: ContractResult
             <tr>
               <th scope="col">Label</th>
               <th scope="col">Address</th>
-              <th scope="col">Chain ID</th>
+              <th scope="col">Network</th>
               <th scope="col">Enabled</th>
               <th scope="col">Start block</th>
               <th scope="col">Indexing</th>
@@ -139,7 +141,11 @@ function ContractResults({ contracts, pagination, page, onPage }: ContractResult
                 <td>
                   <AddressChip address={contract.address} />
                 </td>
-                <td>{String(contract.chainId)}</td>
+                <td>
+                  {contract.chainId === SEPOLIA_CHAIN_ID
+                    ? 'Ethereum Sepolia'
+                    : `Chain ID ${String(contract.chainId)}`}
+                </td>
                 <td>{contract.enabled ? 'Yes' : 'No'}</td>
                 <td>{String(contract.startBlock)}</td>
                 <td>
@@ -200,11 +206,14 @@ function EmptyContracts({ pagination, page, onPage }: EmptyContractsProps) {
   if (pagination.totalItems === 0) {
     return (
       <section className="status" aria-labelledby="contracts-empty-heading">
-        <h2 id="contracts-empty-heading">No tracked contracts yet</h2>
-        <p role="status">This account is not tracking any contracts yet.</p>
+        <h2 id="contracts-empty-heading">No tracked contracts</h2>
+        <p role="status">
+          Track a Sepolia multisig to review indexed events, live contract state
+          and proposal progress.
+        </p>
         <p className="hint">
-          Use the Track a contract button above to save the showcase multisig on
-          Sepolia, or any other deployment you want indexed.
+          Use the Track contract action above and choose Track showcase multisig,
+          or add any other deployment you want indexed.
         </p>
       </section>
     )

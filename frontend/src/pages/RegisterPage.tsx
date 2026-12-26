@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 
 import { describeApiError } from '../api/index.ts'
+import { AuthIntro } from '../components/AuthIntro.tsx'
 import { useAuth } from '../auth/useAuth.ts'
 import { fieldErrorsFrom } from '../forms/serverErrors.ts'
 import {
@@ -87,12 +88,15 @@ export function RegisterPage() {
   }
 
   return (
-    <main id="main" tabIndex={-1} className="page page--narrow">
-      <h1>Create an account</h1>
-      <p>
-        An account keeps the wallets and tracked contracts of this dashboard.
-        It runs on the Sepolia testnet only, with no real funds.
-      </p>
+    <main id="main" tabIndex={-1} className="page">
+      <div className="auth-grid">
+        <AuthIntro />
+        <section className="auth-panel" aria-labelledby="register-heading">
+          <h2 id="register-heading">Create an account</h2>
+          <p>
+            An account keeps the wallets and tracked contracts of this console.
+            It runs on the Sepolia testnet only, with no real funds.
+          </p>
 
       <form className="form" onSubmit={handleSubmit} noValidate>
         <div className="field">
@@ -166,9 +170,11 @@ export function RegisterPage() {
         </button>
       </form>
 
-      <p>
-        Already have an account? <Link to="/login">Sign in</Link>.
-      </p>
+          <p>
+            Already have an account? <Link to="/login">Sign in</Link>.
+          </p>
+        </section>
+      </div>
     </main>
   )
 }

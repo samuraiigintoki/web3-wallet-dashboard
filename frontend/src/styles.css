@@ -600,3 +600,68 @@
     }
   }
 }
+
+@layer components {
+  .brand__lockup {
+    display: inline-flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+
+  .brand__descriptor {
+    color: var(--text-2);
+    font-size: var(--type-meta);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .brand__mark {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+  }
+
+  .auth-grid {
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .auth-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--pad-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    background: var(--bg-1);
+  }
+
+  .auth-trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-2);
+    font-size: var(--type-label);
+  }
+
+  .auth-trust li::before {
+    content: '';
+    display: inline-block;
+    inline-size: 0.4rem;
+    block-size: 0.4rem;
+    margin-inline-end: var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    vertical-align: middle;
+  }
+
+  @media (min-width: 60rem) {
+    .auth-grid {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+}

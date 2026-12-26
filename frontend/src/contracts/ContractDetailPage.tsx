@@ -12,6 +12,8 @@ import { MultisigSummary } from '../provider/MultisigSummary.tsx'
 import { useBrowserWallet } from '../provider/useBrowserWallet.ts'
 import { chainCatalogQuery } from '../wallets/chainQueries.ts'
 import { validateLabel, normalizeLabel } from '../wallets/validate.ts'
+import { BRAND } from '../brand.ts'
+import { formatTimestamp } from '../format/time.ts'
 
 function parseContractId(raw: string | undefined): number | null {
   if (raw === undefined || !/^\d+$/.test(raw)) {
@@ -125,7 +127,9 @@ function ContractIdentity({ contract }: { contract: TrackedContract }) {
         <dd>
           <AddressChip address={contract.address} href={etherscanAddress(contract.address)} />
         </dd>
-        <dt>Chain</dt>
+        <dt>Network</dt>
+        <dd>{contract.chainId === SEPOLIA_CHAIN_ID ? BRAND.networkName : `Chain ID ${String(contract.chainId)}`}</dd>
+        <dt>Chain ID</dt>
         <dd>{String(contract.chainId)}</dd>
         <dt>Start block</dt>
         <dd>{String(contract.startBlock)}</dd>
@@ -136,7 +140,9 @@ function ContractIdentity({ contract }: { contract: TrackedContract }) {
           {indexingLabel(contract.indexingStatus)}. {indexingDescription(contract.indexingStatus)}
         </dd>
         <dt>Tracked since</dt>
-        <dd>{contract.createdAt}</dd>
+        <dd>
+          <time dateTime={contract.createdAt}>{formatTimestamp(contract.createdAt)}</time>
+        </dd>
       </dl>
       <p className="hint">
         This is the saved record for this account. It does not show who deployed
@@ -271,8 +277,9 @@ function ContractManagement({
 
       {confirmingDelete && (
         <p className="hint">
-          Removes this account's tracking record. The contract and any indexed
-          events are not deleted, and other accounts tracking it are unaffected.
+          This removes the contract from {BRAND.name}. It does not modify or
+          delete the on-chain contract, and other accounts tracking it are
+          unaffected.
         </p>
       )}
 

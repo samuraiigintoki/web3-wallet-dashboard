@@ -535,9 +535,9 @@ export function WalletsPage() {
     <main id="main" tabIndex={-1} className="page" aria-busy={isPending}>
       <h1>Wallets</h1>
       <p>
-        Addresses this account keeps for reference, each with a label. A saved
-        wallet is a note on this dashboard: it is not connected to a browser
-        wallet and holds no key.
+        Save labeled wallet addresses for organized, account-scoped reference.
+        Saving an address does not connect it, does not prove ownership, and
+        Vaultline never receives its private key.
       </p>
 
       <WalletCreateForm

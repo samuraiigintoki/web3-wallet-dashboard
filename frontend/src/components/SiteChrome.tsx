@@ -1,13 +1,14 @@
 import { Outlet } from 'react-router'
 
+import { BRAND, CONTRACT_EXPLORER_URL } from '../brand.ts'
 import { MULTISIG_ADDRESS } from '../provider/multisig.ts'
 import { AddressChip } from './AddressChip.tsx'
 
 /** The repository this application is published from. */
-export const REPOSITORY_URL = 'https://github.com/samuraiigintoki/web3-wallet-dashboard'
+export const REPOSITORY_URL = BRAND.repositoryUrl
 
 /** Where the verified Sepolia deployment can be inspected. */
-export const MULTISIG_EXPLORER_URL = `https://sepolia.etherscan.io/address/${MULTISIG_ADDRESS}`
+export const MULTISIG_EXPLORER_URL = CONTRACT_EXPLORER_URL
 
 /**
  * The network this application talks to, said before anything else on screen.
@@ -20,7 +21,7 @@ export const MULTISIG_EXPLORER_URL = `https://sepolia.etherscan.io/address/${MUL
 export function NetworkNotice() {
   return (
     <p className="network-notice">
-      <span className="network-notice__badge">Ethereum Sepolia</span>
+      <span className="network-notice__badge">{BRAND.networkName}</span>
       <span>Testnet only - do not use real funds.</span>
     </p>
   )

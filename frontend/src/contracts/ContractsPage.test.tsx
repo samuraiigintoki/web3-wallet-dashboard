@@ -147,7 +147,7 @@ describe('contracts page', () => {
     renderApp({ path: '/contracts', storage: memoryStorage('stored-token') })
 
     await waitFor(() => {
-      expect(statusText()).toContain('not tracking any contracts yet')
+      expect(statusText()).toContain('Track a Sepolia multisig')
     })
 
     expect(screen.queryByRole('button', { name: 'Previous' })).toBeNull()
