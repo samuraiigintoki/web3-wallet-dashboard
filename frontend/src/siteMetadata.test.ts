@@ -35,15 +35,25 @@ describe('index.html', () => {
 
 describe('vercel.json', () => {
   const config = JSON.parse(read('../../vercel.json')) as {
+    installCommand?: string
     buildCommand?: string
     outputDirectory?: string
     rewrites?: { source: string; destination: string }[]
     headers?: { source: string; headers: { key: string; value: string }[] }[]
   }
 
-  it('builds the frontend and publishes its build output', () => {
+  it('installs locked dependencies, builds the frontend and publishes its build output', () => {
+    expect(config.installCommand).toBe('cd frontend && npm ci')
     expect(config.buildCommand).toBe('cd frontend && npm run build')
     expect(config.outputDirectory).toBe('frontend/dist')
+  })
+
+  it('pins the project root to the Node version the frontend requires', () => {
+    const root = JSON.parse(read('../../package.json')) as {
+      engines?: { node?: string }
+    }
+
+    expect(root.engines?.node).toBe('24.x')
   })
 
   it('rewrites every path so a refresh or a deep link lands on the app', () => {
