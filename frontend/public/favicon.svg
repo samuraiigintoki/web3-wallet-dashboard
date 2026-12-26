@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Web3 Wallet Dashboard">
+  <rect width="32" height="32" rx="7" fill="#0f172a" />
+  <path
+    d="M7 10.5A2.5 2.5 0 0 1 9.5 8h11A2.5 2.5 0 0 1 23 10.5V12H9.5A2.5 2.5 0 0 1 7 9.5Z"
+    fill="#38bdf8"
+  />
+  <rect x="6" y="11" width="20" height="13" rx="2.5" fill="#e2e8f0" />
+  <circle cx="21" cy="17.5" r="1.75" fill="#0f172a" />
+</svg>

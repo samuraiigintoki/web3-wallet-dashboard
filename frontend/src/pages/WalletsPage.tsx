@@ -690,79 +690,81 @@ function WalletResults({
         {`Showing ${String(wallets.length)} of ${String(pagination.totalItems)} saved wallets.`}
       </p>
 
-      <table className="table">
-        <caption>Saved wallets</caption>
-        <thead>
-          <tr>
-            <th scope="col">Label</th>
-            <th scope="col">Address</th>
-            <th scope="col">Chain ID</th>
-            <th scope="col">Created</th>
-          </tr>
-        </thead>
-        <tbody>
-          {wallets.map((wallet) => (
-            <tr key={wallet.id}>
-              <td>
-                {editingId === wallet.id ? (
-                  <WalletLabelEditor
-                    // Keyed by id so a retarget is a remount: the old draft is
-                    // dropped and the old request is aborted, rather than two
-                    // editors sharing one form's state.
-                    key={wallet.id}
-                    dataSession={dataSession}
-                    wallet={wallet}
-                    onUpdated={onUpdated}
-                    onCancel={onCancel}
-                    onReadBack={onReadBack}
-                  />
-                ) : removingId === wallet.id ? (
-                  <ConfirmRemoveWallet
-                    // Keyed by id for the same reason: a retarget remounts, so
-                    // a held answer cannot land in another row's confirmation.
-                    key={wallet.id}
-                    dataSession={dataSession}
-                    wallet={wallet}
-                    onCancel={onCancelRemoval}
-                    onGone={onGone}
-                    onPendingChange={onRemovalPendingChange}
-                  />
-                ) : (
-                  <>
-                    {wallet.label === '' ? 'No label' : wallet.label}
-                    <EditLabelButton
-                      wallet={wallet}
-                      disabled={editingId !== null || removingId !== null}
-                      returnFocus={
-                        returnFocusTo === wallet.id && returnFocusAction === 'edit'
-                      }
-                      onFocusReturned={onFocusReturned}
-                      onEdit={onEdit}
-                    />
-                    <RemoveWalletButton
-                      wallet={wallet}
-                      // Settled by a confirmed answer, so the list entry is the
-                      // only thing left to wait for.
-                      settled={isSettledRemoval(wallet.id)}
-                      disabled={
-                        editingId !== null || removingId !== null || isSettledRemoval(wallet.id)
-                      }
-                      returnFocus={
-                        returnFocusTo === wallet.id && returnFocusAction === 'remove'
-                      }
-                      onFocusReturned={onFocusReturned}
-                      onRemove={onRemove}
-                    />
-                  </>
-                )}
-              </td>
-              <td>{wallet.address}</td>
-              <td>{wallet.chainId}</td>
-              <td>{wallet.createdAt}</td>
+      <div className="table-scroll">
+        <table className="table">
+          <caption>Saved wallets</caption>
+          <thead>
+            <tr>
+              <th scope="col">Label</th>
+              <th scope="col">Address</th>
+              <th scope="col">Chain ID</th>
+              <th scope="col">Created</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {wallets.map((wallet) => (
+              <tr key={wallet.id}>
+                <td>
+                  {editingId === wallet.id ? (
+                    <WalletLabelEditor
+                      // Keyed by id so a retarget is a remount: the old draft is
+                      // dropped and the old request is aborted, rather than two
+                      // editors sharing one form's state.
+                      key={wallet.id}
+                      dataSession={dataSession}
+                      wallet={wallet}
+                      onUpdated={onUpdated}
+                      onCancel={onCancel}
+                      onReadBack={onReadBack}
+                    />
+                  ) : removingId === wallet.id ? (
+                    <ConfirmRemoveWallet
+                      // Keyed by id for the same reason: a retarget remounts, so
+                      // a held answer cannot land in another row's confirmation.
+                      key={wallet.id}
+                      dataSession={dataSession}
+                      wallet={wallet}
+                      onCancel={onCancelRemoval}
+                      onGone={onGone}
+                      onPendingChange={onRemovalPendingChange}
+                    />
+                  ) : (
+                    <>
+                      {wallet.label === '' ? 'No label' : wallet.label}
+                      <EditLabelButton
+                        wallet={wallet}
+                        disabled={editingId !== null || removingId !== null}
+                        returnFocus={
+                          returnFocusTo === wallet.id && returnFocusAction === 'edit'
+                        }
+                        onFocusReturned={onFocusReturned}
+                        onEdit={onEdit}
+                      />
+                      <RemoveWalletButton
+                        wallet={wallet}
+                        // Settled by a confirmed answer, so the list entry is the
+                        // only thing left to wait for.
+                        settled={isSettledRemoval(wallet.id)}
+                        disabled={
+                          editingId !== null || removingId !== null || isSettledRemoval(wallet.id)
+                        }
+                        returnFocus={
+                          returnFocusTo === wallet.id && returnFocusAction === 'remove'
+                        }
+                        onFocusReturned={onFocusReturned}
+                        onRemove={onRemove}
+                      />
+                    </>
+                  )}
+                </td>
+                <td>{wallet.address}</td>
+                <td>{wallet.chainId}</td>
+                <td>{wallet.createdAt}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <PageControls
         pagination={pagination}

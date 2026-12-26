@@ -342,75 +342,77 @@ function EventResults({
         {`Showing ${String(events.length)} of ${String(pagination.totalItems)} indexed events, newest block first.`}
       </p>
 
-      <table className="table">
-        <caption>Indexed events</caption>
-        <thead>
-          <tr>
-            <th scope="col">Event</th>
-            <th scope="col">Actor</th>
-            <th scope="col">Multisig tx</th>
-            <th scope="col">Block</th>
-            <th scope="col">Transaction hash</th>
-            <th scope="col">Payload</th>
-          </tr>
-        </thead>
-        <tbody>
-          {events.map((event) => (
-            <tr key={`${event.transactionHash}:${String(event.logIndex)}`}>
-              <td>{event.eventName}</td>
-              <td className="mono">{event.actorAddress}</td>
-              <td>{event.multisigTxIndex}</td>
-              <td>{String(event.blockNumber)}</td>
-              <td className="mono">{event.transactionHash}</td>
-              <td>
-                <EventPayload event={event} />
-                {showStatus && event.eventName === 'SubmitTransaction' && (
-                  /*
-                    The read-only control comes first, because it asks the chain a
-                    question and nothing else. Reading a status is not a step
-                    towards a write and does not depend on any action passing.
-                  */
-                  <ProposalStatus contract={contract} event={event} wallet={wallet} />
-                )}
-                {showConfirm && event.eventName === 'SubmitTransaction' && (
-                  <>
-                    {/*
-                      Three actions, one proposal. Each reads the contract before it
-                      offers anything, and each judges differently: confirming
-                      refuses an account that has confirmed, revoking refuses one
-                      that has not, and executing refuses until the confirmations
-                      meet the threshold. No action is offered for another's state.
-                    */}
-                    <ConfirmTransaction
-                      contract={contract}
-                      event={event}
-                      wallet={wallet}
-                      onRefreshEvents={onRefreshEvents}
-                    />
-                    <RevokeTransaction
-                      contract={contract}
-                      event={event}
-                      wallet={wallet}
-                      onRefreshEvents={onRefreshEvents}
-                    />
-                    {/*
-                      Execution is the third and the last. It reads its own
-                      evidence at one block, and it is the only action here that
-                      calls something other than this contract.
-                    */}
-                    <ExecuteTransaction
-                      contract={contract}
-                      event={event}
-                      wallet={wallet}
-                      onRefreshEvents={onRefreshEvents}
-                    />
-                  </>
-                )}
-              </td>
+      <div className="table-scroll">
+        <table className="table">
+          <caption>Indexed events</caption>
+          <thead>
+            <tr>
+              <th scope="col">Event</th>
+              <th scope="col">Actor</th>
+              <th scope="col">Multisig tx</th>
+              <th scope="col">Block</th>
+              <th scope="col">Transaction hash</th>
+              <th scope="col">Payload</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {events.map((event) => (
+              <tr key={`${event.transactionHash}:${String(event.logIndex)}`}>
+                <td>{event.eventName}</td>
+                <td className="mono">{event.actorAddress}</td>
+                <td>{event.multisigTxIndex}</td>
+                <td>{String(event.blockNumber)}</td>
+                <td className="mono">{event.transactionHash}</td>
+                <td>
+                  <EventPayload event={event} />
+                  {showStatus && event.eventName === 'SubmitTransaction' && (
+                    /*
+                      The read-only control comes first, because it asks the chain a
+                      question and nothing else. Reading a status is not a step
+                      towards a write and does not depend on any action passing.
+                    */
+                    <ProposalStatus contract={contract} event={event} wallet={wallet} />
+                  )}
+                  {showConfirm && event.eventName === 'SubmitTransaction' && (
+                    <>
+                      {/*
+                        Three actions, one proposal. Each reads the contract before it
+                        offers anything, and each judges differently: confirming
+                        refuses an account that has confirmed, revoking refuses one
+                        that has not, and executing refuses until the confirmations
+                        meet the threshold. No action is offered for another's state.
+                      */}
+                      <ConfirmTransaction
+                        contract={contract}
+                        event={event}
+                        wallet={wallet}
+                        onRefreshEvents={onRefreshEvents}
+                      />
+                      <RevokeTransaction
+                        contract={contract}
+                        event={event}
+                        wallet={wallet}
+                        onRefreshEvents={onRefreshEvents}
+                      />
+                      {/*
+                        Execution is the third and the last. It reads its own
+                        evidence at one block, and it is the only action here that
+                        calls something other than this contract.
+                      */}
+                      <ExecuteTransaction
+                        contract={contract}
+                        event={event}
+                        wallet={wallet}
+                        onRefreshEvents={onRefreshEvents}
+                      />
+                    </>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <PageControls pagination={pagination} page={page} onPage={onPage} label="Event pages" />
     </>
