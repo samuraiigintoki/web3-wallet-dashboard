@@ -102,20 +102,26 @@ export function ContractDetailPage() {
       </p>
       <h1>{contract.label === '' ? 'Untitled contract' : contract.label}</h1>
 
-      <ContractIdentity contract={contract} />
+      <div className="detail-grid">
+        <div className="detail-grid__main">
+          <ContractIdentity contract={contract} />
 
-      <ContractManagement contract={contract} onChanged={() => void query.refetch()} />
+          <LiveState contract={contract} />
 
-      <LiveState contract={contract} />
+          <section aria-labelledby="contract-events-heading">
+            <h2 id="contract-events-heading">Indexed events</h2>
+            <p>
+              The events the indexer stored for this contract. The list is the
+              server's, and the totals on it are the server's totals.
+            </p>
+            <Link to={`/contracts/${String(contract.id)}/events`}>View events</Link>
+          </section>
+        </div>
 
-      <section aria-labelledby="contract-events-heading">
-        <h2 id="contract-events-heading">Indexed events</h2>
-        <p>
-          The events the indexer stored for this contract. The list is the
-          server's, and the totals on it are the server's totals.
-        </p>
-        <Link to={`/contracts/${String(contract.id)}/events`}>View events</Link>
-      </section>
+        <div className="detail-grid__side">
+          <ContractManagement contract={contract} onChanged={() => void query.refetch()} />
+        </div>
+      </div>
     </main>
   )
 }
@@ -132,14 +138,23 @@ function ContractIdentity({ contract }: { contract: TrackedContract }) {
         <dt>Network</dt>
         <dd>{contract.chainId === SEPOLIA_CHAIN_ID ? BRAND.networkName : `Chain ID ${String(contract.chainId)}`}</dd>
         <dt>Chain ID</dt>
-        <dd>{String(contract.chainId)}</dd>
+        <dd className="mono">{String(contract.chainId)}</dd>
         <dt>Start block</dt>
-        <dd>{String(contract.startBlock)}</dd>
+        <dd className="mono">{String(contract.startBlock)}</dd>
         <dt>Tracking</dt>
         <dd>{contract.enabled ? 'Enabled' : 'Disabled'}</dd>
         <dt>Indexing</dt>
         <dd>
-          {indexingLabel(contract.indexingStatus)}. {indexingDescription(contract.indexingStatus)}
+          <span
+            className={
+              contract.indexingStatus === 'pending'
+                ? 'status-chip status-chip--info'
+                : 'status-chip'
+            }
+          >
+            {indexingLabel(contract.indexingStatus)}.
+          </span>{' '}
+          {indexingDescription(contract.indexingStatus)}
         </dd>
         <dt>Tracked since</dt>
         <dd>

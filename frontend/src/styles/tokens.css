@@ -66,8 +66,10 @@
   --tint-vanished: oklch(0.280 0.050 260);
   --tint-error: oklch(0.280 0.050 27);
 
-  /* Families. Geist Mono is for raw values: addresses, hashes, block numbers
-     and wei strings. An amount formatted in ETH is sans with tabular figures. */
+  /* Families. Two roles: the interface face for everything read as prose or
+     control, and the data face for raw values only: addresses, hashes, block
+     numbers, chain ids and wei strings. An amount in ETH is the interface
+     face with tabular figures. */
   --font-sans: "Geist Sans", system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
 
@@ -80,6 +82,13 @@
   --type-panel: 1.4375rem; /* 23px */
   --type-page: 2rem; /* 32px */
   --type-headline: 2.5rem; /* 40px, auth surfaces only */
+  /* Data values (addresses, hashes, blocks, wei) in the data face. */
+  --type-data: 0.8125rem;
+  /* The two roles that carry the hierarchy: the page title and a metric. */
+  --type-display: clamp(2rem, 3vw, 2.75rem);
+  --type-metric: clamp(1.75rem, 3vw, 2.75rem);
+  --tracking-page: -0.035em;
+  --tracking-metric: -0.04em;
   --leading-body: 1.5;
   --leading-heading: 1.25;
 

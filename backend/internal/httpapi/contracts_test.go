@@ -301,6 +301,8 @@ func TestCreateContractEndpoint(t *testing.T) {
 		{"address missing 0x", `{"address":"abcdef1234567890abcdef1234567890abcdef12","chainId":1,"label":"x","startBlock":0}`, http.StatusUnprocessableEntity, CodeValidationError, "address"},
 		{"address non-hex", `{"address":"0xZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ","chainId":1,"label":"x","startBlock":0}`, http.StatusUnprocessableEntity, CodeValidationError, "address"},
 		{"negative startBlock", `{"address":"0x0000000000000000000000000000000000000001","chainId":1,"label":"x","startBlock":-1}`, http.StatusUnprocessableEntity, CodeValidationError, "startBlock"},
+		{"missing startBlock", `{"address":"0x0000000000000000000000000000000000000001","chainId":1,"label":"x"}`, http.StatusUnprocessableEntity, CodeValidationError, "startBlock"},
+		{"null startBlock", `{"address":"0x0000000000000000000000000000000000000001","chainId":1,"label":"x","startBlock":null}`, http.StatusUnprocessableEntity, CodeValidationError, "startBlock"},
 		{"empty label", `{"address":"0x0000000000000000000000000000000000000001","chainId":1,"label":"","startBlock":0}`, http.StatusUnprocessableEntity, CodeValidationError, "label"},
 		{"whitespace label", `{"address":"0x0000000000000000000000000000000000000001","chainId":1,"label":"   ","startBlock":0}`, http.StatusUnprocessableEntity, CodeValidationError, "label"},
 		{"51-rune label", fmt.Sprintf(`{"address":"0x0000000000000000000000000000000000000001","chainId":1,"label":%q,"startBlock":0}`, strings.Repeat("a", 51)), http.StatusUnprocessableEntity, CodeValidationError, "label"},

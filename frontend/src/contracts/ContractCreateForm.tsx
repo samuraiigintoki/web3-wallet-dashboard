@@ -77,6 +77,8 @@ type ContractCreateFormProps = {
   dataSession: DataSession
   onSaved: (identity: { userId: number; generation: number }, contract: TrackedContract) => void
   onCheckList: () => void
+  /** Open the form on first render, for the Overview action link. */
+  initialOpen?: boolean
 }
 
 /**
@@ -91,13 +93,14 @@ export function ContractCreateForm({
   dataSession,
   onSaved,
   onCheckList,
+  initialOpen = false,
 }: ContractCreateFormProps) {
   const addressId = useId()
   const chainIdId = useId()
   const labelId = useId()
   const startBlockId = useId()
 
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(initialOpen)
   const catalog = useQuery({ ...chainCatalogQuery(), enabled: open })
   const chains = (catalog.data ?? []).filter((chain) => chain.chainId === SEPOLIA_CHAIN_ID)
 

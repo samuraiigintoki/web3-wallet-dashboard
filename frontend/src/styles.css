@@ -32,10 +32,20 @@
 
   .page h1 {
     margin: 0 0 var(--space-4);
-    font-size: var(--type-page);
-    font-weight: 600;
+    font-size: var(--type-display);
+    font-weight: 650;
+    line-height: 1.05;
+    letter-spacing: var(--tracking-page);
+  }
+
+  /* A section title inside a panel or a card. Capped below the page title so
+     a screen never reads as a stack of headlines. */
+  .page h2 {
+    margin: 0;
+    font-size: var(--type-section);
+    font-weight: 620;
     line-height: var(--leading-heading);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
 
   .page > p {
@@ -300,6 +310,45 @@
     line-height: var(--leading-body);
   }
 
+  /* ------------------------------------------------ disclosure (native) */
+
+  .disclosure {
+    margin-block-start: var(--space-2);
+  }
+
+  .disclosure__summary {
+    color: var(--text-2);
+    font-size: var(--type-label);
+    font-weight: 550;
+    cursor: pointer;
+    /* A control boundary for the summary marker is not drawn, so the underline
+       is the affordance and the marker the only shape. */
+    text-decoration: underline;
+    text-decoration-color: var(--line-control);
+    text-underline-offset: 0.2em;
+  }
+
+  .disclosure__summary:hover {
+    color: var(--text-1);
+  }
+
+  .disclosure__body {
+    margin-block-start: var(--space-2);
+    padding-inline-start: var(--space-3);
+    border-inline-start: 1px solid var(--line);
+    color: var(--text-2);
+    font-size: var(--type-label);
+    line-height: var(--leading-body);
+  }
+
+  .disclosure__body p {
+    margin: 0 0 var(--space-2);
+  }
+
+  .disclosure__body p:last-child {
+    margin-block-end: 0;
+  }
+
   .notice {
     padding: var(--space-3) var(--space-4);
     border: 1px solid var(--line-strong);
@@ -367,7 +416,7 @@
   .browser-wallet__wei {
     color: var(--text-2);
     font-family: var(--font-mono);
-    font-size: var(--type-meta);
+    font-size: var(--type-data);
   }
 
   /* --------------------------------------------------------------- tables */
@@ -432,7 +481,7 @@
   .multisig__owners,
   .event-payload {
     font-family: var(--font-mono);
-    font-size: var(--type-meta);
+    font-size: var(--type-data);
     overflow-wrap: anywhere;
   }
 
@@ -485,14 +534,136 @@
   }
 
   .stat__value {
-    font-size: var(--type-panel);
-    font-weight: 600;
-    line-height: var(--leading-heading);
+    font-size: var(--type-metric);
+    font-weight: 680;
+    line-height: 1;
+    letter-spacing: var(--tracking-metric);
   }
 
   .stat__hint {
     color: var(--text-2);
     font-size: var(--type-meta);
+  }
+
+  /* The page head: title and one line on the left, the primary actions right. */
+  .page__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-block-end: var(--space-5);
+  }
+
+  .page__head h1 {
+    margin: 0;
+  }
+
+  .page__lead {
+    max-inline-size: 60ch;
+    margin: var(--space-2) 0 0;
+    color: var(--text-2);
+    font-size: var(--type-body);
+  }
+
+  .page__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  /* Contract detail: identity and live state on the left, actions on the
+     right, stacked below the identity on a narrow screen. */
+  .detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .detail-grid__main,
+  .detail-grid__side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-inline-size: 0;
+  }
+
+  @media (min-width: 60rem) {
+    .detail-grid {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  /* A link that stands in for a button: the Overview actions, not a form. */
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--row-height);
+    padding-inline: var(--space-4);
+    border: 1px solid var(--line-control);
+    border-radius: var(--radius-control);
+    background: var(--bg-1);
+    color: var(--text-1);
+    font-size: var(--type-body);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .button:hover {
+    background: var(--bg-3);
+  }
+
+  .button--primary {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .button--primary:hover {
+    background: var(--accent-hover);
+  }
+
+  /* Two compact action cards: the entry points, not a second data table. */
+  .action-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--space-4);
+    margin-block: var(--space-3) var(--space-5);
+  }
+
+  .action {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--pad-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    background: var(--bg-1);
+    color: var(--text-1);
+    text-decoration: none;
+  }
+
+  .action:hover {
+    border-color: var(--line-control);
+  }
+
+  .action__title {
+    font-size: var(--type-lead);
+    font-weight: 600;
+  }
+
+  .action__text {
+    color: var(--text-2);
+    font-size: var(--type-body);
+  }
+
+  .action__cta {
+    margin-block-start: var(--space-2);
+    color: var(--accent);
+    font-size: var(--type-label);
+    font-weight: 600;
   }
 
   /* ----------------------------------------------------------- status chip */
@@ -532,6 +703,8 @@
 
   .address-chip__text {
     color: var(--text-1);
+    font-family: var(--font-mono);
+    font-size: var(--type-data);
     overflow-wrap: anywhere;
   }
 
