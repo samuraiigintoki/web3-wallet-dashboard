@@ -16,7 +16,7 @@ The dashboard is deployed on [Render](https://web3-wallet-dashboard-c4ii.onrende
 
 ## Screenshots
 
-Screenshots from the built bundle against the staging API, at 1440px and 390px.
+Screenshots of the live staging deployment, at 1440px and 390px.
 
 | | |
 | --- | --- |
@@ -37,7 +37,7 @@ The Go backend features:
 - `GET /api/v1/contracts/{contractId}/events`, which serves a caller's indexed events newest first behind the existing bearer session, plus a read-time `indexingStatus` on every contract response
 - PostgreSQL persistence for wallets, users, sessions, chains, contracts, indexed blocks, events, projections and checkpoints, wired in `cmd/api/main.go`
 - PostgreSQL 16 container setup managed via Docker Compose
-- Versioned SQL migrations (`backend/migrations/`, 0001 through 0008) embedded with `go:embed` and managed via `cmd/migrate`
+- Versioned SQL migrations (`backend/migrations/`, 0001 through 0009) embedded with `go:embed` and managed via `cmd/migrate`
 - Table-driven unit tests plus PostgreSQL integration tests, including a restartable scan, reorg and rescan flow, gated by a GitHub Actions CI workflow
 
 The React frontend in `frontend/` covers authentication, saved wallets, tracked contracts and their indexed events, browser-wallet reads, and four browser-wallet writes on the verified Sepolia deployment: submitting a proposal to a tracked multisig contract, confirming one existing indexed proposal, revoking your own confirmation from it, and executing a proposal whose confirmations have reached the contract's threshold. Every transaction can then be checked once, on request, for its receipt and for its indexed event. The application is deployed to staging; see "Live staging" above and [docs/deployment.md](docs/deployment.md).
