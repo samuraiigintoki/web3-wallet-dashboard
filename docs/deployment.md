@@ -188,6 +188,12 @@ logs in, reads the profile, the chain catalog, the wallet list, creates a wallet
 and a tracked contract, and reads a paginated events page. It prints a pass and
 fail line per step and exits non-zero on any failure.
 
+The tracked contract uses a throwaway address derived from the run stamp, not
+the showcase multisig. A deployment row is shared by every account and the first
+writer fixes its start block, so a run that used the showcase address would set
+that block for everyone. The walk sends an explicit start block and checks the
+response keeps it.
+
 It never sends a transaction, never needs a funded key and never touches the
 Sepolia multisig. It also cannot be run twice from the same address within the
 rate-limit window: the auth endpoints are rate limited, so a second run in quick

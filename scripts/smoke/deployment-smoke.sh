@@ -189,11 +189,21 @@ status="$(http POST "$api_url/api/v1/wallets" \
   "$token")"
 check "a wallet can be created and persisted" "$([ "$status" = "201" ] && echo 1 || echo 0)" "status $status"
 
+# The deployment row is shared by every account and the first writer sets its
+# start block, so a run must not claim the showcase address. A throwaway address
+# per run keeps the smoke repeatable, and sending the start block through lets
+# the response be checked against what was asked for.
+contract_address="0x$(printf '%s' "$stamp" | sha256sum | cut -c1-40)"
+smoke_start_block=11831568
+
 status="$(http POST "$api_url/api/v1/contracts" \
-  '{"address":"0x5B324F41E5889cf94CbA8e909089683a1a97c318","chainId":11155111,"label":"smoke multisig"}' \
+  "{\"address\":\"$contract_address\",\"chainId\":11155111,\"label\":\"smoke multisig\",\"startBlock\":$smoke_start_block}" \
   "$token")"
 created="$(body)"
 check "a tracked contract can be created" "$([ "$status" = "201" ] && echo 1 || echo 0)" "status $status"
+check "the tracked contract keeps the start block it was given" \
+  "$(printf '%s' "$created" | grep -q "\"startBlock\":$smoke_start_block" && echo 1 || echo 0)" \
+  "$(printf '%s' "$created" | grep -o '\"startBlock\":[0-9]*' || echo 'no startBlock')"
 
 contract_id="$(printf '%s' "$created" | python3 -c 'import json,sys
 try:
