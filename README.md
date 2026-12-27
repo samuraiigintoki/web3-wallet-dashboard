@@ -10,6 +10,20 @@ A full-stack Web3 portfolio project for managing wallet and multisig contract da
 
 The project uses the existing Solidity `MultiSigWallet` as its contract foundation.
 
+## Live staging
+
+The dashboard is deployed on [Render](https://web3-wallet-dashboard-c4ii.onrender.com) and its API on [Render](https://web3-wallet-api.onrender.com), on free plans with a Neon PostgreSQL database. It runs on the Ethereum Sepolia testnet only. The free API sleeps after fifteen idle minutes, so the first request after that waits up to a minute while it wakes.
+
+## Screenshots
+
+Screenshots from the built bundle against the staging API, at 1440px and 390px.
+
+| | |
+| --- | --- |
+| ![Overview at desktop width](docs/screenshots/overview-desktop.png) | ![Contracts at desktop width](docs/screenshots/contracts-desktop.png) |
+| ![Contract detail at desktop width](docs/screenshots/contract-detail-desktop.png) | ![Contracts at phone width](docs/screenshots/contracts-mobile.png) |
+
+
 ## Current implementation
 
 The Go backend features:
@@ -26,7 +40,7 @@ The Go backend features:
 - Versioned SQL migrations (`backend/migrations/`, 0001 through 0008) embedded with `go:embed` and managed via `cmd/migrate`
 - Table-driven unit tests plus PostgreSQL integration tests, including a restartable scan, reorg and rescan flow, gated by a GitHub Actions CI workflow
 
-The React frontend in `frontend/` covers authentication, saved wallets, tracked contracts and their indexed events, browser-wallet reads, and four browser-wallet writes on the verified Sepolia deployment: submitting a proposal to a tracked multisig contract, confirming one existing indexed proposal, revoking your own confirmation from it, and executing a proposal whose confirmations have reached the contract's threshold. Every transaction can then be checked once, on request, for its receipt and for its indexed event. Production deployment is planned for an upcoming block.
+The React frontend in `frontend/` covers authentication, saved wallets, tracked contracts and their indexed events, browser-wallet reads, and four browser-wallet writes on the verified Sepolia deployment: submitting a proposal to a tracked multisig contract, confirming one existing indexed proposal, revoking your own confirmation from it, and executing a proposal whose confirmations have reached the contract's threshold. Every transaction can then be checked once, on request, for its receipt and for its indexed event. The application is deployed to staging; see "Live staging" above and [docs/deployment.md](docs/deployment.md).
 
 ## Architecture
 
@@ -104,6 +118,8 @@ web3-wallet-dashboard/
 │   ├── auth.md               # Session authentication design
 │   ├── api.md                # REST API design specifications
 │   ├── database-schema.md    # PostgreSQL schema definitions
+│   ├── design/               # Design direction and token record
+│   ├── screenshots/          # README screenshots
 │   └── security-assumptions.md # Security baseline and TLS assumptions
 ├── Dockerfile                # Multi-stage image: API and migrate binaries, non-root runtime
 ├── .dockerignore             # Keeps the build context to backend/
@@ -152,9 +168,9 @@ docker compose up --build
 
 This builds one image and starts three services: `postgres`, a one-shot `migrate` service that applies the schema, and `api`, which starts only after migrations exit successfully and publishes port 8080. The image runs as a non-root user, sets `TZ=UTC`, and reports container health from liveness only.
 
-The hosted staging environment, how it is configured, and how to roll it back are in [docs/deployment.md](docs/deployment.md). There, migrations run at container start instead of as a one-shot service, because the host has no separate migration step.
+The live staging environment (Render static site, Render web service, Neon PostgreSQL), how it is configured, and how to roll it back are in [docs/deployment.md](docs/deployment.md). There, migrations run at container start instead of as a one-shot service, because the host has no separate migration step.
 
-The showcase deployment (Vercel frontend, Railway API + indexer, Railway PostgreSQL 16) is in [docs/showcase-deployment.md](docs/showcase-deployment.md).
+An alternative target, Vercel frontend with a Railway API, indexer and PostgreSQL 16, is in [docs/showcase-deployment.md](docs/showcase-deployment.md). It is not the environment currently deployed.
 
 Verify the running stack from another terminal:
 
@@ -234,12 +250,12 @@ These are the same four gates the `frontend` CI job runs after `npm ci`.
 - [Authentication](docs/auth.md)
 - [Deployment and rollback](docs/deployment.md)
 - [Showcase deployment (Vercel + Railway)](docs/showcase-deployment.md)
+- [Design direction](docs/design/direction.md)
 - [ADR 0001: Wallet Identity Type and MVP Schema Conventions](docs/adr/0001-wallet-id-and-schema-conventions.md)
 - [ADR 0002: Migration Runner and Execution Strategy](docs/adr/0002-migration-runner-and-execution-strategy.md)
 - [ADR 0003: Wallet Ownership Retrofit](docs/adr/0003-wallet-ownership-retrofit.md)
 
 ## Development status
 
-- **Current milestone:** Week 7 in progress (frontend foundation: authentication routes, typed API client, and session handling)
-- **Last completed milestone:** Week 6 (contract event indexer: persistence, scanner, retry, reorganization recovery, and authenticated event reads)
-- **Status:** In active development
+- **Status:** Deployed to staging on the Ethereum Sepolia testnet
+- **Verification:** `scripts/smoke/deployment-smoke.sh` walks the deployed stack (frontend, API health, CORS, registration, sign-in, wallet, tracked contract and event reads)
