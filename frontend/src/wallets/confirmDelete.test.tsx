@@ -108,6 +108,12 @@ function stubApi(handlers: Handlers = {}) {
       )
     }
 
+    // The balance sweep runs beside the list and is not what these tests
+    // script, so it answers with no rows.
+    if (url.includes('/wallets/balances')) {
+      return jsonResponse({ data: [] })
+    }
+
     if (url.includes('/wallets')) {
       if (init.method === 'POST') {
         return jsonResponse(
