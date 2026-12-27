@@ -169,7 +169,8 @@ describe('contract detail page', () => {
 
     expect(await screen.findByRole('heading', { name: 'Project multisig' })).toBeDefined()
     expect(screen.getByText(CONTRACT.address)).toBeDefined()
-    expect(screen.getByText(/Pending\. Indexing is available/)).toBeDefined()
+    expect(screen.getByText('Pending.')).toBeDefined()
+    expect(screen.getByText(/Indexing is available for this record/)).toBeDefined()
     expect(screen.getByText('5800000')).toBeDefined()
   })
 

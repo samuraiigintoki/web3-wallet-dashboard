@@ -131,6 +131,12 @@ Family tokens: `--font-sans: "Geist Sans", system-ui, sans-serif` and `--font-mo
 | `--type-page` | 32px | page titles | `--leading-heading` |
 | `--type-headline` | 40px | auth headline only | `--leading-heading` |
 
+Two more roles carry the hierarchy, and both are fluid because a metric or a page title has more room on a wide screen:
+
+- `--type-display: clamp(2rem, 3vw, 2.75rem)` is the page title size, with `--tracking-page: -0.035em`; the two bounds keep it at 32px on a phone and 44px on a desktop.
+- `--type-metric: clamp(1.75rem, 3vw, 2.75rem)` is a figure that answers a question (a count, a threshold), with `--tracking-metric: -0.04em`; figures always carry `font-variant-numeric: tabular-nums`.
+- `--type-data: 0.8125rem` is the size of a raw value set in `--font-mono`: an address, a hash, a block number, a chain id, a wei string. Prose never uses the data face.
+
 Line height: `--leading-body: 1.5`, `--leading-heading: 1.25`.
 
 ## Space, radius, elevation

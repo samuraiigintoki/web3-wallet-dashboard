@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 
+import { Disclosure } from '../ui/Disclosure.tsx'
+
 import { chainCatalogQuery } from '../wallets/chainQueries.ts'
 import { MultisigSummary } from './MultisigSummary.tsx'
 import { useAccountBalance, type BalanceState } from './useAccountBalance.ts'
@@ -153,11 +155,15 @@ export function BrowserWalletPanel() {
           </div>
         )}
 
-          <p className="hint">
-            A browser wallet is separate from signing in to this dashboard. Connecting
-            one asks your wallet which account and chain it is on. It signs nothing,
-            sends no transaction and proves nothing about the wallets saved here.
-          </p>
+          <p className="hint">Vaultline never receives your private key.</p>
+          <Disclosure summary="How wallet connection works">
+            <p>
+              A browser wallet is separate from signing in to this dashboard.
+              Connecting one asks your wallet which account and chain it is on. It
+              signs nothing, sends no transaction and proves nothing about the
+              wallets saved here.
+            </p>
+          </Disclosure>
       </section>
 
       <MultisigSummary

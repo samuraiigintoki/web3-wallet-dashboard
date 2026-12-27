@@ -12,10 +12,14 @@ import (
 
 // 1. Inbound DTO
 type CreateContractRequest struct {
-	Address    string `json:"address"`
-	ChainID    int64  `json:"chainId"`
-	Label      string `json:"label"`
-	StartBlock int64  `json:"startBlock"`
+	Address string `json:"address"`
+	ChainID int64  `json:"chainId"`
+	Label   string `json:"label"`
+	// Pointer, not int64: an omitted field must be refused rather than silently
+	// decoded as 0. The stored start block is shared by every account tracking
+	// this deployment and the first writer fixes it, so one request without the
+	// field would pin the deployment at block 0 for everyone.
+	StartBlock *int64 `json:"startBlock"`
 }
 
 // 2. PATCH handler DTO (pointers: absent field means "leave unchanged")
@@ -74,11 +78,18 @@ func (h *Handler) createContract(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if req.StartBlock == nil {
+		const message = "start block is required"
+		writeError(w, http.StatusUnprocessableEntity, CodeValidationError, message,
+			map[string]string{"startBlock": message})
+		return
+	}
+
 	createdContract, err := h.contractSvc.Create(r.Context(), u.ID, contract.CreateInput{
 		Address:    req.Address,
 		ChainID:    req.ChainID,
 		Label:      req.Label,
-		StartBlock: req.StartBlock,
+		StartBlock: *req.StartBlock,
 	})
 	if err != nil {
 		var vErr *contract.ValidationError

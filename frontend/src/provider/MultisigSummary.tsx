@@ -1,5 +1,6 @@
 import { useMultisigSummary, type MultisigState } from './useMultisigSummary.ts'
 import { MULTISIG_ADDRESS, SEPOLIA_CHAIN_ID } from './multisig.ts'
+import { Disclosure } from '../ui/Disclosure.tsx'
 
 /**
  * Why the summary was not read, in the words that fit the case.
@@ -79,11 +80,18 @@ export function MultisigSummary(props: {
         </div>
       )}
 
-      <p className="hint">
-        This is a read of the contract&apos;s public state at the latest block.
-        It does not show that the connected account is an owner, it signs
-        nothing, and it says nothing about the wallets saved in this dashboard.
-      </p>
+      <Disclosure summary="About live and indexed state">
+        <p>
+          This is a read of the contract&apos;s public state at the latest block.
+          It does not show that the connected account is an owner, it signs
+          nothing, and it says nothing about the wallets saved in this dashboard.
+        </p>
+        <p>
+          Indexed state may lag the chain. Live contract reads are authoritative
+          for preflight, and connecting an account does not prove ownership of
+          saved records.
+        </p>
+      </Disclosure>
     </section>
   )
 }

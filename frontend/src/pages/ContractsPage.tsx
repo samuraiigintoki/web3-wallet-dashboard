@@ -66,6 +66,7 @@ export function ContractsPage() {
           dataSession={dataSession}
           onSaved={handleSaved}
           onCheckList={() => void refetch()}
+          initialOpen={searchParams.get('action') === 'track'}
         />
       )}
 

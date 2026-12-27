@@ -12,11 +12,11 @@ const SUMMARY_PAGE = 1
 /**
  * The Overview screen.
  *
- * It answers two questions before anything else: what is saved in this account,
- * and what this browser can do with it. The counts come from the same list reads
- * the Wallets and Contracts screens use, so a number here can never disagree with
- * the list it links to. Where a read fails the card says so rather than showing
- * a zero it cannot stand behind.
+ * Data first: what is saved in this account, and what this browser can do with
+ * it. The counts come from the same list reads the Wallets and Contracts
+ * screens use, so a number here can never disagree with the list it links to.
+ * Where a read fails the card says so rather than showing a zero it cannot
+ * stand behind.
  *
  * The browser wallet is presented here rather than in the shell header because
  * it belongs to this browser and this tab, not to the signed-in account.
@@ -42,11 +42,23 @@ export function OverviewPage() {
 
   return (
     <main id="main" tabIndex={-1} className="page">
-      <h1>Overview</h1>
-      <p>
-        Monitor saved wallets, tracked multisig contracts and indexed activity
-        across this testnet workspace.
-      </p>
+      <div className="page__head">
+        <div>
+          <h1>Overview</h1>
+          <p className="page__lead">
+            Saved wallets, tracked multisig contracts and indexed activity for
+            this Sepolia workspace.
+          </p>
+        </div>
+        <div className="page__actions">
+          <Link className="button button--primary" to="/contracts?action=track">
+            Track contract
+          </Link>
+          <Link className="button" to="/wallets">
+            Add wallet
+          </Link>
+        </div>
+      </div>
 
       <div className="stat-row">
         <Link className="stat" to="/wallets">
@@ -63,24 +75,22 @@ export function OverviewPage() {
 
       <section aria-labelledby="overview-actions-heading">
         <h2 id="overview-actions-heading">Next actions</h2>
-        <ul>
-          <li>
-            <Link to="/contracts?action=track">Track contract</Link>
-            <span className="hint">
-              {' '}
-              Open the tracking form on Contracts, then choose Track showcase
-              multisig to prefill the Sepolia deployment.
+        <div className="action-row">
+          <Link className="action" to="/contracts?action=track">
+            <span className="action__title">Track contract</span>
+            <span className="action__text">
+              Monitor a Sepolia multisig and its indexed events.
             </span>
-          </li>
-          <li>
-            <Link to="/wallets">Add wallet</Link>
-            <span className="hint">
-              {' '}
-              Save a labeled address for this account. Saving does not connect
-              the wallet or prove ownership.
+            <span className="action__cta">Track contract</span>
+          </Link>
+          <Link className="action" to="/wallets">
+            <span className="action__title">Add wallet</span>
+            <span className="action__text">
+              Save a labeled address for account-scoped reference.
             </span>
-          </li>
-        </ul>
+            <span className="action__cta">Add wallet</span>
+          </Link>
+        </div>
       </section>
 
       <BrowserWalletPanel />
