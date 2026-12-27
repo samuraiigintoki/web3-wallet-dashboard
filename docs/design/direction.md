@@ -100,6 +100,10 @@ Naming mapping, presentation only: the interface label `indexing` renders the wi
 
 The API serves canonical rows only, so `vanished` is a client-side observation: a transaction the user was looking at is no longer in the canonical result. Say that in words instead of dropping the row.
 
+### Brand assets
+
+The favicon and the share image (`frontend/public/favicon.svg` and `frontend/public/og-image.svg`) are the only files outside the stylesheet that carry a colour. They draw only from the palette above: `--bg-0` ground, `--bg-1` panel, `--line` structure, `--accent` and `--accent-ink` for the active path and its label, and `--text-1`, `--text-2`, `--text-3` for type. A guard reads every hex in the two files and fails on a value the palette does not name, so the mark cannot drift from the tokens.
+
 ### Banned colors
 
 Violet or indigo on near-black, any neon glow, halo shadows, gradient text, glassmorphism, mesh gradients. Violet-on-black with a glow is the single most common generated-UI default and the reason the accent was moved to amber.
