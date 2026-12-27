@@ -14,6 +14,7 @@ import {
   colourTokens,
   files,
   filesUnder,
+  frontendRoot,
   parseCssTokens,
   parseDocumentColours,
   parseLayers,
@@ -235,6 +236,26 @@ describe('the scales are usable as tokens', () => {
         expect(declared, `${path}: ${name}`).toContain(name)
       }
     }
+  })
+})
+
+describe('the brand assets draw only from the palette', () => {
+  it('uses no hex the document does not name', () => {
+    // The favicon and the share image are the only colour outside the
+    // stylesheet. They cannot read a custom property, so they carry hex values
+    // directly, and this is what keeps those values the document's own.
+    const palette = new Set([...document.values()].map((colour) => colour.hex.toUpperCase()))
+    const offenders: string[] = []
+
+    for (const path of filesUnder(resolve(frontendRoot, 'public'), (name) => name.endsWith('.svg'))) {
+      for (const match of read(path).matchAll(/#[0-9a-fA-F]{6}(?![0-9a-zA-Z_-])/g)) {
+        if (!palette.has(match[0].toUpperCase())) {
+          offenders.push(`${path}: ${match[0]}`)
+        }
+      }
+    }
+
+    expect(offenders).toEqual([])
   })
 })
 
