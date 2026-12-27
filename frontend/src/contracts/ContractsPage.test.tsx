@@ -1,10 +1,15 @@
 import { screen, waitFor, within } from '@testing-library/react'
+import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { errorResponse, jsonResponse, pendingResponse, stubFetch, type FetchCall } from '../test/http.ts'
 import { currentPath, memoryStorage, renderApp } from '../test/renderApp.tsx'
 import { createQueryClient } from '../data/queryClient.ts'
 import { PAGE_SIZE } from '../data/page.ts'
+import {
+  WAKE_NOTICE_DELAY_MS,
+  WAKE_NOTICE_SENTENCE,
+} from '../ui/WakeNotice.tsx'
 
 /**
  * The tracked-contract list as the user sees it.
@@ -122,6 +127,30 @@ describe('contracts page', () => {
     expect(screen.getByText(String(CONTRACT_A.startBlock))).toBeDefined()
     expect(screen.getByText('No label')).toBeDefined()
     expect(contractCalls(fetchStub.calls)).toHaveLength(1)
+  })
+
+  it('explains a pending read that lasts long enough to be the API waking', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      const held = pendingResponse<Response>()
+      apiFetch(() => held.promise)
+
+      renderApp({ path: '/contracts', storage: memoryStorage('stored-token') })
+
+      await waitFor(() => {
+        expect(statusText()).toContain('Loading tracked contracts')
+      })
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(WAKE_NOTICE_DELAY_MS)
+      })
+
+      await waitFor(() => {
+        expect(screen.getByText(WAKE_NOTICE_SENTENCE)).toBeDefined()
+      })
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('asks for page 1 with the fixed page size and the stored credential', async () => {

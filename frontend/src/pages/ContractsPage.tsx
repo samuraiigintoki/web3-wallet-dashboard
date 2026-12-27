@@ -10,6 +10,7 @@ import { contractListQuery } from '../contracts/contractQueries.ts'
 import { indexingDescription, indexingLabel } from '../contracts/indexing.ts'
 import { PageControls } from '../data/PageControls.tsx'
 import { parsePageParam } from '../data/page.ts'
+import { WakeNotice } from '../ui/WakeNotice.tsx'
 import { SEPOLIA_CHAIN_ID } from '../provider/multisig.ts'
 
 /**
@@ -83,7 +84,12 @@ export function ContractsPage() {
         </div>
       )}
 
-      {error === null && isPending && <p role="status">Loading tracked contracts.</p>}
+      {error === null && isPending && (
+        <>
+          <p role="status">Loading tracked contracts.</p>
+          <WakeNotice />
+        </>
+      )}
 
       {data !== undefined && (
         <ContractResults

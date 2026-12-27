@@ -15,6 +15,7 @@ import { MAX_PAGE, parsePageParam } from '../data/page.ts'
 import { refreshWalletLists, walletListQuery } from '../wallets/walletQueries.ts'
 import { AddressChip } from '../components/AddressChip.tsx'
 import { ConfirmRemoveWallet } from '../wallets/ConfirmRemoveWallet.tsx'
+import { WakeNotice } from '../ui/WakeNotice.tsx'
 import { WalletCreateForm } from '../wallets/WalletCreateForm.tsx'
 import { WalletLabelEditor } from '../wallets/WalletLabelEditor.tsx'
 
@@ -562,7 +563,12 @@ export function WalletsPage() {
         </div>
       )}
 
-      {error === null && isPending && <p role="status">Loading wallets.</p>}
+      {error === null && isPending && (
+        <>
+          <p role="status">Loading wallets.</p>
+          <WakeNotice />
+        </>
+      )}
 
       {notice !== null && (
         // Focusable so a confirmed removal can hand focus here: the row and its

@@ -353,7 +353,7 @@ describe('logout', () => {
     expect(result.current.session.status).toBe('anonymous')
     expect(storage.read()).toBeNull()
     expect(result.current.logoutProblem).toBe(
-      'The server could not be reached. Check that the API is running.',
+      'The server could not be reached. Please try again in a moment.',
     )
   })
 

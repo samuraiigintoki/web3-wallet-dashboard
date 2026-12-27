@@ -14,6 +14,7 @@ import { chainCatalogQuery } from '../wallets/chainQueries.ts'
 import { validateLabel, normalizeLabel } from '../wallets/validate.ts'
 import { BRAND } from '../brand.ts'
 import { formatTimestamp } from '../format/time.ts'
+import { WakeNotice } from '../ui/WakeNotice.tsx'
 
 function parseContractId(raw: string | undefined): number | null {
   if (raw === undefined || !/^\d+$/.test(raw)) {
@@ -70,6 +71,7 @@ export function ContractDetailPage() {
       <main id="main" tabIndex={-1} className="page">
         <h1>Contract</h1>
         <p role="status">Loading contract.</p>
+        <WakeNotice />
       </main>
     )
   }
