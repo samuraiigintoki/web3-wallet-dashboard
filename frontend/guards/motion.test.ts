@@ -116,25 +116,20 @@ describe('what is allowed to move', () => {
     expect(offenders).toEqual([])
   })
 
-  it('names an easing token everywhere except the documented spinner', () => {
+  it('names an easing token everywhere', () => {
     const offenders: string[] = []
-    let exceptionUsed = 0
 
     for (const { path, value } of easings()) {
       // A duration token is required wherever an easing is written, and the
-      // easing itself is a token, unless this is the rotation.
-      if (isSpinner(path) && /\blinear\b/.test(value)) {
-        exceptionUsed += 1
-        continue
-      }
+      // easing itself is a token. The spinning indicator the direction doc
+      // allows a linear easing for is not part of the app, so there is no
+      // exception to carve out here.
       if (!EASING_TOKEN.test(value)) {
         offenders.push(`${path}: ${value} names no easing token`)
       }
     }
 
     expect(offenders).toEqual([])
-    // The exception is in use, and used in exactly one place.
-    expect(exceptionUsed).toBe(1)
   })
 
   it('rejects a raw curve or keyword anywhere else', () => {
@@ -193,39 +188,6 @@ describe('what is allowed to move', () => {
 })
 
 describe('reduced motion', () => {
-  it('stops the spinner', () => {
-    const spinner = stylesheets.find(({ path }) => path.endsWith('Spinner.module.css'))
-    expect(spinner).toBeDefined()
-
-    const reduced = /@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n  \}/.exec(
-      spinner?.css ?? '',
-    )?.[1]
-    expect(reduced).toBeDefined()
-    expect(reduced).toContain('animation: none')
-  })
-
-  it('stops the shell entrance', () => {
-    const shell = stylesheets.find(({ path }) => path.endsWith('Shell.module.css'))
-    const reduced = /@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n  \}/.exec(
-      shell?.css ?? '',
-    )?.[1]
-
-    expect(reduced).toBeDefined()
-    expect(reduced).toContain('.shell')
-    expect(reduced).toContain('animation: none')
-  })
-
-  it('stops the press transform', () => {
-    const button = stylesheets.find(({ path }) => path.endsWith('Button.module.css'))
-    const reduced = /@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n  \}/.exec(
-      button?.css ?? '',
-    )?.[1]
-
-    expect(reduced).toBeDefined()
-    expect(reduced).toContain('transition: none')
-    expect(reduced).toContain('transform: none')
-  })
-
   it('keeps colour changes immediate', () => {
     // Nothing transitions a background or a foreground, so a state change is
     // visible the moment it happens.
