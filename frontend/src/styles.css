@@ -320,6 +320,11 @@
     background: var(--bg-1);
   }
 
+  /* Stacked panels need air between them, or their borders read as one box. */
+  .status + .status {
+    margin-block-start: var(--space-4);
+  }
+
   .status--warning {
     border-color: var(--accent);
     background: var(--accent-soft);
