@@ -34,6 +34,7 @@ type ChainReader interface {
 	FilterLogs(ctx context.Context, filter LogFilter) ([]RawLog, error)
 	TransactionReceipt(ctx context.Context, txHash string) (Receipt, error)
 	EstimateGas(ctx context.Context, request GasEstimateRequest) (uint64, error)
+	BalanceAt(ctx context.Context, address string) (*big.Int, error)
 }
 
 // Client reads chain state through a ChainReader. Read methods take the
@@ -143,6 +144,16 @@ func (r ethclientReader) ChainID(ctx context.Context) (uint64, error) {
 
 func (r ethclientReader) BlockNumber(ctx context.Context) (uint64, error) {
 	return r.c.BlockNumber(ctx)
+}
+
+func (r ethclientReader) BalanceAt(ctx context.Context, address string) (*big.Int, error) {
+	if r.c == nil {
+		return nil, errors.New("ethclient reader is nil")
+	}
+	if !common.IsHexAddress(address) {
+		return nil, fmt.Errorf("invalid address %q", address)
+	}
+	return r.c.BalanceAt(ctx, common.HexToAddress(address), nil)
 }
 
 func (r ethclientReader) CallContract(ctx context.Context, contractAddress string, callData []byte, blockNumber uint64) ([]byte, error) {

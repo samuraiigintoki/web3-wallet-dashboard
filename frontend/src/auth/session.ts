@@ -38,6 +38,7 @@ export type DataClient = Pick<
   | 'updateWalletLabel'
   | 'deleteWallet'
   | 'getWallet'
+  | 'listWalletBalances'
   | 'listContracts'
   | 'getContract'
   | 'createContract'

@@ -3,6 +3,7 @@ package evm
 import (
 	"context"
 	"errors"
+	"math/big"
 	"os"
 	"strings"
 	"testing"
@@ -47,6 +48,10 @@ type fakeReader struct {
 	logsErr     error
 	filterInput *LogFilter
 	filterCalls *int
+
+	balance    *big.Int
+	balanceErr error
+	balanceFor *string
 }
 
 func (f fakeReader) ChainID(context.Context) (uint64, error) {
@@ -55,6 +60,16 @@ func (f fakeReader) ChainID(context.Context) (uint64, error) {
 
 func (f fakeReader) BlockNumber(context.Context) (uint64, error) {
 	return f.blockNumber, f.blockNumErr
+}
+
+func (f fakeReader) BalanceAt(ctx context.Context, address string) (*big.Int, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if f.balanceFor != nil {
+		*f.balanceFor = address
+	}
+	return f.balance, f.balanceErr
 }
 
 func (f fakeReader) BlockHeader(ctx context.Context, blockNumber uint64) (BlockHeader, error) {

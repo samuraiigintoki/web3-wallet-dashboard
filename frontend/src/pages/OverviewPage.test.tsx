@@ -41,6 +41,72 @@ describe('the overview', () => {
     expect(text).toContain('Contracts')
   })
 
+  it('sums the readable Sepolia balances into the portfolio stat', async () => {
+    const emptyPage = { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 }
+    stubFetch((url) => {
+      if (url.includes('/chains')) {
+        return jsonResponse({ data: [] })
+      }
+      if (url.includes('/wallets/balances')) {
+        return jsonResponse({
+          data: [
+            {
+              walletId: 1,
+              address: '0x00000000000000000000000000000000000000a1',
+              chainId: 11155111,
+              status: 'ok',
+              balance: '1500000000000000000',
+            },
+            {
+              walletId: 2,
+              address: '0x00000000000000000000000000000000000000b2',
+              chainId: 137,
+              status: 'unsupported_chain',
+              balance: null,
+            },
+          ],
+        })
+      }
+      if (url.includes('/wallets') || url.includes('/contracts')) {
+        return jsonResponse({ data: [], pagination: emptyPage })
+      }
+      return jsonResponse({ data: USER })
+    })
+
+    renderApp({ path: '/', storage: memoryStorage('stored-token') })
+
+    await waitFor(() => {
+      expect(screen.getByText('1.5 ETH')).toBeDefined()
+    })
+  })
+
+  it('says the portfolio is unavailable rather than showing a zero when the sweep fails', async () => {
+    stubFetch((url) => {
+      if (url.includes('/chains')) {
+        return jsonResponse({ data: [] })
+      }
+      if (url.includes('/wallets/balances')) {
+        return jsonResponse(
+          { error: { code: 'SERVICE_UNAVAILABLE', message: 'down' } },
+          { status: 503 },
+        )
+      }
+      if (url.includes('/wallets') || url.includes('/contracts')) {
+        return jsonResponse({
+          data: [],
+          pagination: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 },
+        })
+      }
+      return jsonResponse({ data: USER })
+    })
+
+    renderApp({ path: '/', storage: memoryStorage('stored-token') })
+
+    await waitFor(() => {
+      expect(screen.getByText('Unavailable')).toBeDefined()
+    })
+  })
+
   it('still separates the browser wallet from the signed-in account', async () => {
     renderApp({ path: '/', storage: memoryStorage('stored-token') })
 

@@ -71,13 +71,25 @@ function apiFetch(
       })
     }
 
+    // The balance sweep runs beside the list and is not what these tests are
+    // about, so it answers with no rows.
+    if (url.includes('/wallets/balances')) {
+      return jsonResponse({ data: [] })
+    }
+
     walletCalls += 1
     return respondWallets(url, init, walletCalls)
   })
 }
 
 function walletCalls(calls: FetchCall[]): FetchCall[] {
-  return calls.filter((call) => call.url.includes('/wallets'))
+  return calls.filter(
+    (call) => call.url.includes('/wallets') && !call.url.includes('/wallets/balances'),
+  )
+}
+
+function balanceCalls(calls: FetchCall[]): FetchCall[] {
+  return calls.filter((call) => call.url.includes('/wallets/balances'))
 }
 
 function button(name: string): HTMLButtonElement {
@@ -109,6 +121,46 @@ describe('wallets page', () => {
     expect(screen.getByText(WALLET_A.address)).toBeDefined()
     expect(screen.getByText('Cold storage')).toBeDefined()
     expect(walletCalls(fetchStub.calls)).toHaveLength(1)
+  })
+
+  it('shows the balance sweep in the rows, and marks a wallet on another chain', async () => {
+    const fetchStub = stubFetch((url: string) => {
+      if (url.includes('/users/me')) {
+        return jsonResponse({ data: USER })
+      }
+      if (url.includes('/chains')) {
+        return jsonResponse({ data: [] })
+      }
+      if (url.includes('/wallets/balances')) {
+        return jsonResponse({
+          data: [
+            {
+              walletId: WALLET_A.id,
+              address: WALLET_A.address,
+              chainId: WALLET_A.chainId,
+              status: 'ok',
+              balance: '2500000000000000000',
+            },
+            {
+              walletId: WALLET_B.id,
+              address: WALLET_B.address,
+              chainId: WALLET_B.chainId,
+              status: 'unsupported_chain',
+              balance: null,
+            },
+          ],
+        })
+      }
+      return pageResponse([WALLET_A, WALLET_B])
+    })
+
+    renderApp({ path: '/wallets', storage: memoryStorage('stored-token') })
+
+    await waitFor(() => {
+      expect(screen.getByText('2.5 ETH')).toBeDefined()
+    })
+    expect(screen.getByText('Not on Sepolia')).toBeDefined()
+    expect(balanceCalls(fetchStub.calls)).toHaveLength(1)
   })
 
   it('asks for page 1 with the fixed page size and the stored credential', async () => {

@@ -140,7 +140,7 @@ func newRateLimitedTestRouter(clock *fakeClock) http.Handler {
 	auth := newTokenBucketLimiter(authLimitPerMinute, authLimitBurst)
 	auth.now = clock.Now
 
-	return httpapi.NewRouter(walletSvc, userSvc, chainSvc, contractSvc, stubIndexedEvents{}, discardLogger(), stubReadinessCheck{}, global, auth)
+	return httpapi.NewRouter(walletSvc, userSvc, chainSvc, contractSvc, stubIndexedEvents{}, nil, discardLogger(), stubReadinessCheck{}, global, auth)
 }
 
 func get(t *testing.T, router http.Handler, path, address, token string) *httptest.ResponseRecorder {

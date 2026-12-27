@@ -40,7 +40,7 @@ func newContractsHarness(t *testing.T) *contractsHarness {
 	userSvc := user.NewService(user.NewInMemoryRepository())
 	contractSvc := contract.NewService(contract.NewInMemoryRepository(), chainSvc)
 
-	return &contractsHarness{t: t, router: NewRouter(walletSvc, userSvc, chainSvc, contractSvc, testEventReader(), testLogger(), &stubReadinessChecker{}, unlimitedRateLimiter(), unlimitedRateLimiter())}
+	return &contractsHarness{t: t, router: NewRouter(walletSvc, userSvc, chainSvc, contractSvc, testEventReader(), nil, testLogger(), &stubReadinessChecker{}, unlimitedRateLimiter(), unlimitedRateLimiter())}
 }
 
 func (h *contractsHarness) do(method, path, body, token string) *httptest.ResponseRecorder {
@@ -924,7 +924,7 @@ func TestCurrentUser_IdenticalHouse401(t *testing.T) {
 	chainSvc := chain.NewService(chain.NewInMemoryRepository())
 	h := NewHandler(wallet.NewService(wallet.NewInMemoryWalletRepo(), chainSvc),
 		user.NewService(user.NewInMemoryRepository()), chainSvc,
-		contract.NewService(contract.NewInMemoryRepository(), chainSvc), testEventReader())
+		contract.NewService(contract.NewInMemoryRepository(), chainSvc), testEventReader(), nil)
 
 	rec := httptest.NewRecorder()
 	u, ok := h.currentUser(rec, httptest.NewRequest(http.MethodGet, "/api/v1/contracts", nil))

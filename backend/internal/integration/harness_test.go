@@ -460,6 +460,7 @@ func newFlowAPI(t *testing.T, db *sql.DB, repo indexer.Repository) *flowAPI {
 		chainSvc,
 		contract.NewService(contract.NewPostgresRepository(db), chainSvc),
 		repo,
+		nil,
 		logger,
 		flowReadiness{},
 		flowLimiter{},

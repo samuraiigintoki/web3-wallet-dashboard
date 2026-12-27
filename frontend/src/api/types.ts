@@ -254,3 +254,21 @@ export type LoginRequest = {
   email: string
   password: string
 }
+
+/** GET /api/v1/wallets/balances, one row's status. */
+export type WalletBalanceStatus = 'ok' | 'unsupported_chain'
+
+/**
+ * GET /api/v1/wallets/balances, one row.
+ *
+ * `balance` is a decimal wei string, never a number, and it is `null` unless
+ * `status` is `ok`. A wallet on a chain this deployment does not read is
+ * reported as itself rather than as a failed read.
+ */
+export type WalletBalance = {
+  walletId: number
+  address: string
+  chainId: number
+  status: WalletBalanceStatus
+  balance: string | null
+}

@@ -347,6 +347,42 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
 
+  /api/v1/wallets/balances:
+    get:
+      tags: [wallets]
+      operationId: listWalletBalances
+      summary: Read the current Sepolia balance of every wallet the caller saved.
+      security:
+        - httpBearer: []
+      responses:
+        '200':
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/X-Request-ID'
+          description: One row per saved wallet, all or nothing.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/walletBalance'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          description: >-
+            Balance reads are not configured on this deployment (no EVM endpoint),
+            or the chain endpoint could not be read.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+
   /api/v1/wallets/{id}:
     parameters:
       - $ref: '#/components/parameters/id'
@@ -836,6 +872,31 @@ components:
         createdAt:
           type: string
           format: date-time
+    walletBalance:
+      type: object
+      required: [walletId, address, chainId, status, balance]
+      properties:
+        walletId:
+          type: integer
+          format: int64
+        address:
+          type: string
+        chainId:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum: [ok, unsupported_chain]
+          description: >-
+            ok means the balance was read from the chain this deployment serves
+            (Sepolia). unsupported_chain means the wallet is on another chain and
+            was not queried.
+        balance:
+          type: string
+          nullable: true
+          description: >-
+            Decimal wei string (uint256 does not fit a JSON number). Null unless
+            status is ok.
     contract:
       type: object
       required: [id, address, chainId, label, enabled, startBlock, createdAt, indexingStatus]

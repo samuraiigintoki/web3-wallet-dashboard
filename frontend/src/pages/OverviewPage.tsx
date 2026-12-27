@@ -4,7 +4,8 @@ import { Link } from 'react-router'
 import { useAuth } from '../auth/useAuth.ts'
 import { contractListQuery } from '../contracts/contractQueries.ts'
 import { BrowserWalletPanel } from '../provider/BrowserWalletPanel.tsx'
-import { walletListQuery } from '../wallets/walletQueries.ts'
+import { formatEth, totalWei } from '../wallets/walletBalances.ts'
+import { walletBalancesQuery, walletListQuery } from '../wallets/walletQueries.ts'
 
 /** The first page is enough for the count a summary shows. */
 const SUMMARY_PAGE = 1
@@ -25,6 +26,7 @@ export function OverviewPage() {
   const { dataSession } = useAuth()
   const wallets = useQuery(walletListQuery(dataSession, SUMMARY_PAGE))
   const contracts = useQuery(contractListQuery(dataSession, SUMMARY_PAGE))
+  const balances = useQuery(walletBalancesQuery(dataSession))
 
   const figure = (state: {
     isPending: boolean
@@ -38,6 +40,16 @@ export function OverviewPage() {
       return 'Unavailable'
     }
     return String(state.data?.pagination.totalItems ?? 0)
+  }
+
+  const portfolio = (): string => {
+    if (balances.isPending) {
+      return 'Loading'
+    }
+    if (balances.error) {
+      return 'Unavailable'
+    }
+    return formatEth(totalWei(balances.data ?? []).toString())
   }
 
   return (
@@ -70,6 +82,11 @@ export function OverviewPage() {
           <span className="stat__label">Tracked contracts</span>
           <strong className="stat__value">{figure(contracts)}</strong>
           <span className="stat__hint">Contracts and indexed events</span>
+        </Link>
+        <Link className="stat" to="/wallets">
+          <span className="stat__label">Sepolia balance</span>
+          <strong className="stat__value">{portfolio()}</strong>
+          <span className="stat__hint">Sum of saved wallets</span>
         </Link>
       </div>
 

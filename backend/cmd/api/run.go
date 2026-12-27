@@ -121,13 +121,25 @@ func run(ctx context.Context, logger *slog.Logger) (runErr error) {
 	// exposes indexed events whether or not this process is indexing them.
 	indexerRepo := indexer.NewPostgresRepository(db)
 
+	client, rpcURL, err := dialEVM(ctx, logger)
+	if err != nil {
+		return err
+	}
+
+	// A nil *evm.Client wrapped in an interface is not nil, so the balance
+	// reader is only set when the endpoint is actually configured.
+	var balances httpapi.WalletBalanceReader
+	if client != nil {
+		balances = client
+	}
+
 	globalLimiter := newTokenBucketLimiter(globalLimitPerMinute, globalLimitBurst)
 	authLimiter := newTokenBucketLimiter(authLimitPerMinute, authLimitBurst)
 	// The CORS wrap is outermost so a preflight is answered before the rate
 	// limiter and before any handler, and so no route added later can be missed
 	// by it.
 	handler := httpapi.WithCORS(
-		httpapi.NewRouter(walletSvc, userSvc, chainSvc, contractSvc, indexerRepo, logger, databaseReadiness{db: db}, globalLimiter, authLimiter),
+		httpapi.NewRouter(walletSvc, userSvc, chainSvc, contractSvc, indexerRepo, balances, logger, databaseReadiness{db: db}, globalLimiter, authLimiter),
 		corsPolicy,
 	)
 
@@ -147,9 +159,10 @@ func run(ctx context.Context, logger *slog.Logger) (runErr error) {
 		MaxHeaderBytes:    maxHeaderBytes,
 	}
 
-	// The indexer is optional, and a misconfigured endpoint fails startup here,
-	// before any worker runs and before the server serves its first request.
-	indexing, err := startIndexer(ctx, indexerRepo, logger)
+	// The indexer is optional, and a misconfigured endpoint fails startup in
+	// dialEVM above, before any worker runs and before the server serves its
+	// first request.
+	indexing, err := startIndexer(ctx, indexerRepo, logger, client, rpcURL)
 	if err != nil {
 		return err
 	}

@@ -48,19 +48,20 @@ func (i *indexerWorker) Stop() error {
 	return err
 }
 
-// startIndexer prepares the contract indexer. Indexing is optional: without
-// EVM_RPC_URL the API serves every other feature and the scanner never runs,
-// which is reported as a single warning rather than a failure. With it, the
-// endpoint must answer and must serve Sepolia, and any problem there fails
-// startup the same way an unreachable DATABASE_URL does.
+// dialEVM prepares the one RPC client this process uses for chain reads:
+// contract indexing and wallet balances both go through it. Indexing is
+// optional: without EVM_RPC_URL the API serves every other feature and the
+// scanner never runs, which is reported as a single warning rather than a
+// failure. With it, the endpoint must answer and must serve Sepolia, and any
+// problem there fails startup the same way an unreachable DATABASE_URL does.
 //
 // The URL is used to dial and to redact itself out of failure messages. It is
 // never logged.
-func startIndexer(ctx context.Context, repo indexer.Repository, logger *slog.Logger) (*indexerWorker, error) {
+func dialEVM(ctx context.Context, logger *slog.Logger) (*evm.Client, string, error) {
 	rpcURL := os.Getenv("EVM_RPC_URL")
 	if rpcURL == "" {
-		logger.Warn("EVM_RPC_URL is not set: contract indexing is disabled")
-		return nil, nil
+		logger.Warn("EVM_RPC_URL is not set: contract indexing and balance reads are disabled")
+		return nil, "", nil
 	}
 
 	verifyCtx, cancel := context.WithTimeout(ctx, indexerVerifyTimeout)
@@ -70,7 +71,17 @@ func startIndexer(ctx context.Context, repo indexer.Repository, logger *slog.Log
 	// when the check fails, so a rejected endpoint leaves nothing open behind.
 	client, err := evm.New(verifyCtx, rpcURL, sepoliaChainID)
 	if err != nil {
-		return nil, fmt.Errorf("EVM endpoint is unusable: %w", indexer.SanitizeError(err, rpcURL))
+		return nil, "", fmt.Errorf("EVM endpoint is unusable: %w", indexer.SanitizeError(err, rpcURL))
+	}
+	return client, rpcURL, nil
+}
+
+// startIndexer starts the contract scanner on the client dialEVM opened. The
+// returned worker owns that client and closes it on Stop, so the transport is
+// released in one place. A nil client means the endpoint is not configured.
+func startIndexer(ctx context.Context, repo indexer.Repository, logger *slog.Logger, client *evm.Client, rpcURL string) (*indexerWorker, error) {
+	if client == nil {
+		return nil, nil
 	}
 
 	// A checkpoint left in running belongs to a process that stopped in the
