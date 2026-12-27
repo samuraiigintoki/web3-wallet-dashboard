@@ -46,6 +46,8 @@ export type {
   UpdateWalletRequest,
   User,
   Wallet,
+  WalletBalance,
+  WalletBalanceStatus,
   WalletList,
 } from './types.ts'
 export {
@@ -55,4 +57,6 @@ export {
   isContractEventList,
   isContractList,
   isTrackedContract,
+  isWalletBalance,
+  isWalletBalanceList,
 } from './guards.ts'

@@ -362,7 +362,7 @@ Query parameters:
 
 Sort: `createdAt` descending, then `id` descending.
 
-Every entry carries exactly five fields: `id`, `address`, `chainId`, `label` and `createdAt`. A wallet record has no balance, no indexing status and no key-control field: a saved address is only a saved address. `indexingStatus` is a read-time indexing availability field on tracked contract representations, described under `GET /api/v1/contracts` below, and it is not part of a wallet row in either this response or the `wallet` schema in `docs/openapi.yaml`.
+Every entry carries exactly five fields: `id`, `address`, `chainId`, `label` and `createdAt`. A wallet record has no balance, no indexing status and no key-control field: a saved address is only a saved address, and the current balance is a separate read (`GET /api/v1/wallets/balances`). `indexingStatus` is a read-time indexing availability field on tracked contract representations, described under `GET /api/v1/contracts` below, and it is not part of a wallet row in either this response or the `wallet` schema in `docs/openapi.yaml`.
 
 A page past the last page returns `200` with `"data": []` and the true `totalItems` / `totalPages`.
 
@@ -390,6 +390,49 @@ Success: `200 OK`.
 }
 ```
 
+
+### `GET /api/v1/wallets/balances`
+
+**Status:** Implemented — PostgreSQL persistence, chain read on Sepolia
+
+**Authentication:** Required (Authorization: Bearer <token>)
+
+Returns the current on-chain balance of every wallet the caller saved, in one
+request. The owner comes from the bearer token, so another user's wallets are
+not in the sweep and are never read from the chain.
+
+- `balance` is a decimal wei string (uint256 does not fit a JSON number) and is
+  `null` unless `status` is `ok`.
+- `status` is `ok` for a wallet on Sepolia, or `unsupported_chain` for a wallet on
+  any other chain. An unsupported-chain wallet is reported as itself, not as a
+  failed read, and its address is not queried.
+- A deployment without `EVM_RPC_URL` answers `503 SERVICE_UNAVAILABLE`, and so does
+  a chain read that fails: the sweep is all or nothing, never partial rows.
+- The sweep covers every saved wallet (up to the list cap of 100); it is not
+  paginated.
+
+Success: `200 OK`.
+
+```json
+{
+  "data": [
+    {
+      "walletId": 1,
+      "address": "0x5b324f41e5889cf94cba8e909089683a1a97c318",
+      "chainId": 11155111,
+      "status": "ok",
+      "balance": "1500000000000000000"
+    },
+    {
+      "walletId": 2,
+      "address": "0x00000000000000000000000000000000000000bb",
+      "chainId": 137,
+      "status": "unsupported_chain",
+      "balance": null
+    }
+  ]
+}
+```
 
 ### `GET /api/v1/wallets/{id}`
 

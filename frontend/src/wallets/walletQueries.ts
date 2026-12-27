@@ -1,6 +1,6 @@
 import type { QueryClient, UseQueryOptions } from '@tanstack/react-query'
 
-import { ApiError, type WalletList } from '../api/index.ts'
+import { ApiError, type WalletBalance, type WalletList } from '../api/index.ts'
 import type { DataSession } from '../auth/session.ts'
 import { identityKey, type IdentityRef } from '../data/identityKeys.ts'
 import { PAGE_SIZE } from '../data/page.ts'
@@ -70,6 +70,38 @@ export function walletListQuery(
       // or replacing the credential cancels the call instead of leaving it to
       // finish and write into a cache nobody is watching.
       return await identity.client.listWallets({ page, pageSize: PAGE_SIZE }, { signal })
+    },
+  }
+}
+
+/**
+ * The current Sepolia balance of every saved wallet, in one request.
+ *
+ * The key sits under the same identity as the list pages, so signing out or
+ * replacing the credential retires it with them. It is not a list page key, so
+ * a save that refreshes the pages leaves this read to its own Refetch.
+ */
+export function walletBalancesQuery(
+  dataSession: DataSession | null,
+): UseQueryOptions<WalletBalance[], Error, WalletBalance[], readonly unknown[]> {
+  const identity = dataSession
+
+  return {
+    queryKey:
+      identity === null
+        ? ['wallets', 'balances', 'no-identity']
+        : [...identityKey(identity), 'wallets', 'balances'],
+    enabled: identity !== null,
+    queryFn: async ({ signal }) => {
+      if (identity === null) {
+        throw new ApiError({
+          code: 'ABORTED',
+          status: 0,
+          message: 'there is no session to load balances for',
+        })
+      }
+
+      return await identity.client.listWalletBalances({ signal })
     },
   }
 }

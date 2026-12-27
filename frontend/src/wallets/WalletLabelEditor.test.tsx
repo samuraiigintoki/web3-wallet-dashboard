@@ -93,6 +93,12 @@ function stubApi(handlers: Handlers = {}) {
       })
     }
 
+    // The balance sweep runs beside the list and is not what these tests
+    // script, so it answers with no rows.
+    if (url.includes('/wallets/balances')) {
+      return jsonResponse({ data: [] })
+    }
+
     if (url.includes('/wallets')) {
       if (init.method === 'PATCH') {
         patchCalls += 1
@@ -995,6 +1001,7 @@ describe('wallet label editor draft', () => {
         updateWalletLabel: vi.fn() as unknown as ApiClient['updateWalletLabel'],
         deleteWallet: vi.fn() as unknown as ApiClient['deleteWallet'],
         getWallet: vi.fn() as unknown as ApiClient['getWallet'],
+        listWalletBalances: vi.fn() as unknown as ApiClient['listWalletBalances'],
         listContracts: vi.fn() as unknown as ApiClient['listContracts'],
         getContract: vi.fn() as unknown as ApiClient['getContract'],
         createContract: vi.fn() as unknown as ApiClient['createContract'],

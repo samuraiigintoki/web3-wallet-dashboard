@@ -292,9 +292,17 @@ describe('browser wallet panel', () => {
     // The read happened in the browser: the balance itself never became an API
     // call, and no wallet or auth route was touched.
     expect(fetchStub.calls.filter((call) => call.url.includes('getBalance'))).toEqual([])
-    // The Overview summary reads the wallet list, so the wallet route is not
-    // off limits; what must not happen is a balance read reaching the API.
-    expect(fetchStub.calls.filter((call) => call.url.toLowerCase().includes('balance'))).toEqual([])
+    // The Overview summary reads the wallet list and the saved-wallet balance
+    // sweep, so those API routes are not off limits; what must not happen is the
+    // browser wallet's own balance read reaching the API. The sweep covers saved
+    // wallets only, and the account this panel read is not one of them.
+    expect(
+      fetchStub.calls.filter(
+        (call) =>
+          call.url.toLowerCase().includes('balance') && !call.url.includes('/wallets/balances'),
+      ),
+    ).toEqual([])
+    expect(fetchStub.calls.filter((call) => call.url.includes(ACCOUNT))).toEqual([])
     expect(fetchStub.calls.filter((call) => call.url.includes('/auth/'))).toEqual([])
   })
 

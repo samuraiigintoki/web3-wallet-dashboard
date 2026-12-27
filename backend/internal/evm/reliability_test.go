@@ -49,6 +49,9 @@ func (r *reliabilityReader) TransactionReceipt(ctx context.Context, _ string) (R
 func (r *reliabilityReader) EstimateGas(ctx context.Context, _ GasEstimateRequest) (uint64, error) {
 	return 0, r.fail(ctx)
 }
+func (r *reliabilityReader) BalanceAt(ctx context.Context, _ string) (*big.Int, error) {
+	return nil, r.fail(ctx)
+}
 
 func TestClientFailuresPreserveContextAndSingleAttempt(t *testing.T) {
 	operations := []struct {
@@ -83,6 +86,10 @@ func TestClientFailuresPreserveContextAndSingleAttempt(t *testing.T) {
 		}},
 		{"gas estimate", func(ctx context.Context, c *Client) error {
 			_, err := c.EstimateGas(ctx, GasEstimateRequest{From: multisigFixtureAddress, To: multisigFixtureAddress})
+			return err
+		}},
+		{"balance", func(ctx context.Context, c *Client) error {
+			_, err := c.BalanceAt(ctx, multisigFixtureAddress)
 			return err
 		}},
 	}

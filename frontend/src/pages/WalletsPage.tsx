@@ -6,13 +6,19 @@ import {
   describeApiError,
   type Pagination,
   type Wallet,
+  type WalletBalance,
   type WalletList,
 } from '../api/index.ts'
 import type { DataSession } from '../auth/session.ts'
 import { useAuth } from '../auth/useAuth.ts'
 import type { IdentityRef } from '../data/identityKeys.ts'
 import { MAX_PAGE, parsePageParam } from '../data/page.ts'
-import { refreshWalletLists, walletListQuery } from '../wallets/walletQueries.ts'
+import { balanceCellText } from '../wallets/walletBalances.ts'
+import {
+  refreshWalletLists,
+  walletBalancesQuery,
+  walletListQuery,
+} from '../wallets/walletQueries.ts'
 import { AddressChip } from '../components/AddressChip.tsx'
 import { ConfirmRemoveWallet } from '../wallets/ConfirmRemoveWallet.tsx'
 import { WakeNotice } from '../ui/WakeNotice.tsx'
@@ -43,6 +49,8 @@ export function WalletsPage() {
   // land on the same page. Anything malformed is page 1, never a crash.
   const page = parsePageParam(searchParams.get('page'))
   const query = useQuery(walletListQuery(dataSession, page))
+  // One sweep for every saved wallet, independent of which page is on screen.
+  const balances = useQuery(walletBalancesQuery(dataSession))
 
   const { data, error, isPending, isFetching, refetch } = query
 
@@ -583,6 +591,7 @@ export function WalletsPage() {
         <WalletResults
           dataSession={dataSession}
           wallets={data.wallets}
+          balances={balances}
           pagination={data.pagination}
           page={page}
           onPage={goToPage}
@@ -626,6 +635,12 @@ export function WalletsPage() {
 type WalletResultsProps = {
   dataSession: DataSession
   wallets: Wallet[]
+  /** The balance sweep, in whatever state it is in. */
+  balances: {
+    isPending: boolean
+    error: unknown
+    data?: readonly WalletBalance[]
+  }
   pagination: Pagination
   /** The page that was asked for, which the URL owns. */
   page: number
@@ -662,6 +677,7 @@ type WalletResultsProps = {
 function WalletResults({
   dataSession,
   wallets,
+  balances,
   pagination,
   page,
   onPage,
@@ -710,6 +726,7 @@ function WalletResults({
               <th scope="col">Label</th>
               <th scope="col">Address</th>
               <th scope="col">Chain ID</th>
+              <th scope="col">Balance</th>
               <th scope="col">Created</th>
             </tr>
           </thead>
@@ -773,6 +790,7 @@ function WalletResults({
                   <AddressChip address={wallet.address} />
                 </td>
                 <td>{wallet.chainId}</td>
+                <td>{balanceCellText(wallet.id, balances)}</td>
                 <td>{wallet.createdAt}</td>
               </tr>
             ))}

@@ -10,9 +10,9 @@ import (
 	"github.com/samuraiigintoki/web3-wallet-dashboard/backend/internal/wallet"
 )
 
-func NewRouter(walletSvc *wallet.Service, userSvc *user.Service, chainSvc *chain.Service, contractSvc *contract.Service, events IndexedEventsReader, logger *slog.Logger, readinessChecker ReadinessChecker, globalLimiter RateLimiter, authLimiter RateLimiter) http.Handler {
+func NewRouter(walletSvc *wallet.Service, userSvc *user.Service, chainSvc *chain.Service, contractSvc *contract.Service, events IndexedEventsReader, balances WalletBalanceReader, logger *slog.Logger, readinessChecker ReadinessChecker, globalLimiter RateLimiter, authLimiter RateLimiter) http.Handler {
 	mux := http.NewServeMux()
-	h := NewHandler(walletSvc, userSvc, chainSvc, contractSvc, events)
+	h := NewHandler(walletSvc, userSvc, chainSvc, contractSvc, events, balances)
 
 	// Liveness never consults dependencies; /health remains a compatibility alias.
 	// Health probes are infrastructure traffic and no limiter counts them.
@@ -45,6 +45,9 @@ func NewRouter(walletSvc *wallet.Service, userSvc *user.Service, chainSvc *chain
 	mux.Handle("GET /api/v1/wallets/{id}", authenticated(http.HandlerFunc(h.getWallet)))
 	mux.Handle("PATCH /api/v1/wallets/{id}", authenticated(http.HandlerFunc(h.updateWallet)))
 	mux.Handle("DELETE /api/v1/wallets/{id}", authenticated(http.HandlerFunc(h.deleteWallet)))
+	// One sweep for the caller's wallets: a per-wallet route would spend the
+	// whole request budget of a list page on balances alone.
+	mux.Handle("GET /api/v1/wallets/balances", authenticated(http.HandlerFunc(h.listWalletBalances)))
 
 	// tracked contracts
 	mux.Handle("POST /api/v1/contracts", authenticated(http.HandlerFunc(h.createContract)))

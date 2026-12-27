@@ -129,6 +129,10 @@ describe('identity-bound wallet data', () => {
         return chainsResponse()
       }
 
+      if (url.includes('/wallets/balances')) {
+        return jsonResponse({ data: [] })
+      }
+
       walletCalls += 1
       return pageResponse([])
     })
@@ -160,6 +164,10 @@ describe('identity-bound wallet data', () => {
 
       if (url.includes('/chains')) {
         return chainsResponse()
+      }
+
+      if (url.includes('/wallets/balances')) {
+        return jsonResponse({ data: [] })
       }
 
       walletCalls += 1
@@ -213,6 +221,10 @@ describe('identity-bound wallet data', () => {
         return chainsResponse()
       }
 
+      if (url.includes('/wallets/balances')) {
+        return jsonResponse({ data: [] })
+      }
+
       walletCalls += 1
       sentTokens.push(tokenOf(init))
       return walletCalls === 1 ? lateA.promise : pageResponse([WALLET_B])
@@ -246,6 +258,10 @@ describe('identity-bound wallet data', () => {
 
       if (url.includes('/chains')) {
         return chainsResponse()
+      }
+
+      if (url.includes('/wallets/balances')) {
+        return jsonResponse({ data: [] })
       }
 
       walletCalls += 1
@@ -288,6 +304,10 @@ describe('identity-bound wallet data', () => {
 
       if (url.includes('/chains')) {
         return chainsResponse()
+      }
+
+      if (url.includes('/wallets/balances')) {
+        return jsonResponse({ data: [] })
       }
 
       walletCalls += 1
@@ -340,6 +360,10 @@ describe('identity-bound wallet data', () => {
         return chainsResponse()
       }
 
+      if (url.includes('/wallets/balances')) {
+        return jsonResponse({ data: [] })
+      }
+
       walletCalls += 1
       return walletCalls === 1
         ? pageResponse([WALLET_A], {
@@ -357,7 +381,9 @@ describe('identity-bound wallet data', () => {
     await waitFor(() => {
       expect(screen.getByText(WALLET_A.label)).toBeDefined()
     })
-    expect(protectedQueries(queryClient)).toHaveLength(1)
+    // Two protected reads on this identity: the wallet list page and the
+    // balance sweep that runs beside it.
+    expect(protectedQueries(queryClient)).toHaveLength(2)
 
     // A second protected read on the same identity, still open.
     await user.click(button('Next'))
@@ -395,6 +421,10 @@ describe('identity-bound wallet data', () => {
 
       if (url.includes('/chains')) {
         return chainsResponse()
+      }
+
+      if (url.includes('/wallets/balances')) {
+        return jsonResponse({ data: [] })
       }
 
       walletCalls += 1

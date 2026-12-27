@@ -16,6 +16,7 @@ import {
   isTrackedContract,
   isUser,
   isWallet,
+  isWalletBalanceList,
   isWalletList,
 } from './guards.ts'
 import {
@@ -42,6 +43,7 @@ import type {
   TrackedContract,
   User,
   Wallet,
+  WalletBalance,
   WalletList,
 } from './types.ts'
 
@@ -125,6 +127,14 @@ export type ApiClient = {
    * not confirm. A foreign id is the same typed `404` a missing one is.
    */
   getWallet: (id: number, init?: CallInit) => Promise<Wallet>
+  /**
+   * The current Sepolia balance of every wallet this account saved.
+   *
+   * One request for the whole sweep, so a wallet page does not spend a request
+   * per row. Rows on another chain come back marked `unsupported_chain` with no
+   * balance, and the wei amount is a decimal string.
+   */
+  listWalletBalances: (init?: CallInit) => Promise<WalletBalance[]>
 }
 
 /** A body is required where the contract says one is returned. */
@@ -585,6 +595,18 @@ export function createApiClient(dependencies: RequestDependencies): ApiClient {
       if (result.status !== 204 || result.data !== null) {
         throw unconfirmedRemoval(result.status, result.requestId)
       }
+    },
+
+    async listWalletBalances(init) {
+      const result = await request({
+        method: 'GET',
+        path: '/wallets/balances',
+        auth: true,
+        guard: isWalletBalanceList,
+        signal: init?.signal,
+      })
+
+      return requireData(result)
     },
 
     async getWallet(id, init) {

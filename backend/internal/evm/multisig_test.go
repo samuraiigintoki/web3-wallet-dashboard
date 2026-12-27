@@ -49,6 +49,13 @@ func (r *contractTestReader) BlockNumber(context.Context) (uint64, error) {
 	return r.blockNumber, r.blockNumberErr
 }
 
+func (r *contractTestReader) BalanceAt(ctx context.Context, _ string) (*big.Int, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return nil, errors.New("unexpected balance call in multisig test")
+}
+
 func (r *contractTestReader) BlockHeader(ctx context.Context, _ uint64) (BlockHeader, error) {
 	if err := ctx.Err(); err != nil {
 		return BlockHeader{}, err

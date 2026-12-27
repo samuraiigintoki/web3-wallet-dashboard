@@ -16,6 +16,7 @@ import type {
   TrackedContract,
   User,
   Wallet,
+  WalletBalance,
 } from './types.ts'
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
@@ -345,4 +346,38 @@ export function parseErrorDetails(
   }
 
   return Object.keys(details).length > 0 ? details : undefined
+}
+
+const WALLET_BALANCE_STATUSES: readonly string[] = ['ok', 'unsupported_chain']
+
+/** A wei amount is a decimal string: a uint256 does not fit a JS number. */
+function isWeiString(value: unknown): value is string {
+  return typeof value === 'string' && /^[0-9]+$/.test(value)
+}
+
+/**
+ * One wallet's balance row. A row whose status is `ok` must carry the wei
+ * string and one that is not must not, so the two fields are checked together
+ * rather than leaving a half-filled row to render as an empty figure.
+ */
+export function isWalletBalance(value: unknown): value is WalletBalance {
+  if (
+    !isRecord(value) ||
+    !isSafeInteger(value.walletId) ||
+    typeof value.address !== 'string' ||
+    !isSafeInteger(value.chainId)
+  ) {
+    return false
+  }
+
+  if (typeof value.status !== 'string' || !WALLET_BALANCE_STATUSES.includes(value.status)) {
+    return false
+  }
+
+  return value.status === 'ok' ? isWeiString(value.balance) : value.balance === null
+}
+
+/** The whole sweep, or nothing, for the same reason the wallet list is. */
+export function isWalletBalanceList(value: unknown): value is WalletBalance[] {
+  return Array.isArray(value) && value.every((entry: unknown) => isWalletBalance(entry))
 }

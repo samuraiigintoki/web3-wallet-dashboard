@@ -62,16 +62,18 @@ type Handler struct {
 	chainSvc    *chain.Service
 	contractSvc *contract.Service
 	events      IndexedEventsReader
+	balances    WalletBalanceReader
 }
 
 // Handler constructor
-func NewHandler(walletSvc *wallet.Service, userSvc *user.Service, chainSvc *chain.Service, contractSvc *contract.Service, events IndexedEventsReader) *Handler {
+func NewHandler(walletSvc *wallet.Service, userSvc *user.Service, chainSvc *chain.Service, contractSvc *contract.Service, events IndexedEventsReader, balances WalletBalanceReader) *Handler {
 	return &Handler{
 		walletSvc:   walletSvc,
 		userSvc:     userSvc,
 		chainSvc:    chainSvc,
 		contractSvc: contractSvc,
 		events:      events,
+		balances:    balances,
 	}
 }
 

@@ -105,13 +105,23 @@ func newChainIDServer(t *testing.T, chainIDHex string) *httptest.Server {
 	return server
 }
 
+// startTestIndexer is the two startup calls run() makes: dial the endpoint,
+// then start the scanner on the client it opened.
+func startTestIndexer(ctx context.Context, repo *wiringRepository, logger *slog.Logger) (*indexerWorker, error) {
+	client, rpcURL, err := dialEVM(ctx, logger)
+	if err != nil {
+		return nil, err
+	}
+	return startIndexer(ctx, repo, logger, client, rpcURL)
+}
+
 func TestStartIndexerDisabledWithoutRPCURL(t *testing.T) {
 	t.Setenv("EVM_RPC_URL", "")
 
 	repo := &wiringRepository{}
 	logs := &recordCollector{}
 
-	indexing, err := startIndexer(t.Context(), repo, slog.New(logs))
+	indexing, err := startTestIndexer(t.Context(), repo, slog.New(logs))
 	if err != nil {
 		t.Fatalf("startIndexer() = %v, want nil: an unset endpoint disables indexing, it does not fail startup", err)
 	}
@@ -142,7 +152,7 @@ func TestStartIndexerRejectsAnotherChain(t *testing.T) {
 	repo := &wiringRepository{}
 	logs := &recordCollector{}
 
-	indexing, err := startIndexer(t.Context(), repo, slog.New(logs))
+	indexing, err := startTestIndexer(t.Context(), repo, slog.New(logs))
 	if err == nil {
 		t.Fatal("startIndexer() = nil, want a chain mismatch failure")
 	}
@@ -170,7 +180,7 @@ func TestStartIndexerRejectsUnreachableEndpoint(t *testing.T) {
 	repo := &wiringRepository{}
 	logs := &recordCollector{}
 
-	indexing, err := startIndexer(t.Context(), repo, slog.New(logs))
+	indexing, err := startTestIndexer(t.Context(), repo, slog.New(logs))
 	if err == nil {
 		t.Fatal("startIndexer() = nil, want an unreachable endpoint failure")
 	}
@@ -209,7 +219,7 @@ func TestStartIndexerRejectsEndpointThatNeverAnswers(t *testing.T) {
 	defer cancel()
 
 	repo := &wiringRepository{}
-	indexing, err := startIndexer(ctx, repo, slog.New(&recordCollector{}))
+	indexing, err := startTestIndexer(ctx, repo, slog.New(&recordCollector{}))
 	if err == nil {
 		t.Fatal("startIndexer() = nil, want a failure for an endpoint that never answers")
 	}
@@ -230,7 +240,7 @@ func TestStartIndexerFailsWhenTheStartupResetFails(t *testing.T) {
 	t.Setenv("EVM_RPC_URL", server.URL)
 	repo := &wiringRepository{resetErr: errors.New("database is not available")}
 
-	indexing, err := startIndexer(t.Context(), repo, slog.New(&recordCollector{}))
+	indexing, err := startTestIndexer(t.Context(), repo, slog.New(&recordCollector{}))
 	if err == nil {
 		t.Fatal("startIndexer() = nil, want the reset failure")
 	}
@@ -252,7 +262,7 @@ func TestStartIndexerStartsAndStops(t *testing.T) {
 	repo := &wiringRepository{resetCount: 2}
 	logs := &recordCollector{}
 
-	indexing, err := startIndexer(t.Context(), repo, slog.New(logs))
+	indexing, err := startTestIndexer(t.Context(), repo, slog.New(logs))
 	if err != nil {
 		t.Fatalf("startIndexer() = %v, want nil", err)
 	}

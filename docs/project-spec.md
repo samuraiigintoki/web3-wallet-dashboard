@@ -4,27 +4,30 @@
 
 **Name:** Web3 Wallet Dashboard  
 **Primary portfolio target:** Junior Web3 Full-Stack / Blockchain Developer  
-**Current milestone:** Week 1: Go foundation and project architecture
+**Current milestone:** Deployed staging release (Vaultline)
 
 ## Current status
 
 Implemented:
 
-- Monorepo structure
-- Go backend module
-- Standard-library HTTP server and router
-- `GET /health` returning a JSON response
-- Tests for successful and unsupported-method health requests
+- Go API on the standard-library HTTP server and router, with liveness (`GET /health/live`) and
+  readiness (`GET /health/ready`) endpoints
+- Bearer-token authentication: register, login, logout, session revocation, `GET /api/v1/users/me`
+- PostgreSQL persistence through versioned migrations embedded in the binary (0001 to 0009)
+- Owner-scoped wallet CRUD, tracked-contract CRUD, and a batch wallet balance read on Sepolia
+- Contract event indexing (decoded `MultiSigWallet` events, checkpoints, reorg and rescan handling)
+- React and TypeScript frontend: auth, wallets, contracts, contract detail, indexed events, multisig
+  writes through the browser wallet
+- Contract deployment on Sepolia with a verified source, and four browser-wallet writes: submit a
+  proposal, confirm, revoke a confirmation, execute at threshold
+- CI (backend and frontend jobs), Docker and compose setup, structured logs with request ids, and a
+  public staging deployment on Render and Neon
 
-Not implemented yet:
+Not implemented:
 
-- Authentication
-- PostgreSQL persistence
-- Wallet and contract management
-- Blockchain client and event indexer
-- React and TypeScript frontend
-- Browser-wallet and contract integration
-- CI, Docker, deployment, and monitoring
+- Per-wallet balance history; only the current balance is read
+- Multi-chain reads: balances and indexing cover Sepolia only
+- Mainnet deployment (testnet by design)
 
 This distinction must remain clear in documentation and portfolio descriptions.
 
